@@ -12,6 +12,7 @@ from multimodal_doc_rag.answer import build_messages, parse_citations
 from multimodal_doc_rag.config import Settings
 from multimodal_doc_rag.fakes import IDK
 from multimodal_doc_rag.models.openrouter import OpenRouterClient, image_part
+from multimodal_doc_rag.models.redact import mask_phone_like
 from multimodal_doc_rag.models.vectors import truncate_and_normalize
 from multimodal_doc_rag.types import FigureDescription, GeneratedAnswer, Passage
 
@@ -94,7 +95,14 @@ class OpenRouterReranker:
     def rerank(self, query: str, documents: Sequence[str], top_n: int) -> list[tuple[int, float]]:
         if not documents:
             return []
-        pairs = self._client.rerank(self._model, query, list(documents), top_n=top_n)
+        # ADR 0026: the provider blocks requests containing phone-number-like strings, so the
+        # reranker gets a masked copy. Indexes are unchanged, so results map back as before.
+        pairs = self._client.rerank(
+            self._model,
+            mask_phone_like(query),
+            [mask_phone_like(d) for d in documents],
+            top_n=top_n,
+        )
         # Sort again and cap locally: don't trust the provider to honour top_n.
         return sorted(pairs, key=lambda p: p[1], reverse=True)[:top_n]
 
