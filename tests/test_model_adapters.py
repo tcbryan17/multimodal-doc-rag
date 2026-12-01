@@ -150,6 +150,23 @@ def test_rerank_orders_best_first_and_caps_top_n() -> None:
     assert body(seen[0])["top_n"] == 2
 
 
+def test_rerank_sends_masked_text_and_keeps_indexes() -> None:
+    # ADR 0026: the provider blocks phone-number-like strings, so only masked text is sent.
+    def handler(req: httpx2.Request) -> httpx2.Response:
+        return httpx2.Response(200, json={"results": [{"index": 1, "relevance_score": 0.8}]})
+
+    client, seen = make_client(handler)
+    docs = ["NOTAM valid 0707152000-0707152200", "Call (408) 996-1010 for investor relations"]
+    out = OpenRouterReranker(client, "r").rerank("who answers 800-468-8185?", docs, top_n=2)
+    assert out == [(1, 0.8)]
+    sent = body(seen[0])
+    assert sent["query"] == "who answers [number]?"
+    assert sent["documents"] == [
+        "NOTAM valid [number]-[number]",
+        "Call [number] for investor relations",
+    ]
+
+
 def test_rerank_empty_documents_makes_no_call() -> None:
     client, seen = make_client(chat_handler(""))
     assert OpenRouterReranker(client, "r").rerank("q", [], top_n=3) == []

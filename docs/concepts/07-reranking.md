@@ -7,6 +7,7 @@ Hybrid search returns 30 candidates. The reranker reads the question together wi
 - `src/multimodal_doc_rag/pipeline.py::RagPipeline._rerank`
 - `src/multimodal_doc_rag/pipeline.py::RagPipeline.run`
 - `src/multimodal_doc_rag/models/adapters.py::OpenRouterReranker`
+- `src/multimodal_doc_rag/models/redact.py::mask_phone_like` (ADR 0026: the provider's content filter)
 - `src/multimodal_doc_rag/models/openrouter.py::OpenRouterClient.rerank`
 - `src/multimodal_doc_rag/models/cost.py::BudgetExceededError`
 
