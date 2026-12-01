@@ -46,6 +46,7 @@ from multimodal_doc_rag.evals.runner import (
 )
 from multimodal_doc_rag.evals.wiring import build_components, generator_warning
 from multimodal_doc_rag.fetch import load_manifest
+from multimodal_doc_rag.refusal import RERANK_FLOOR
 
 ROOT = Path(__file__).resolve().parent.parent
 EVALS = ROOT / "evals"
@@ -75,6 +76,13 @@ def main() -> int:
     p.add_argument("--recall-k", type=int, default=5, help="k for recall@k (<= --top-k)")
     p.add_argument("--budget", type=float, default=settings.eval_budget_usd, help="USD cap")
     p.add_argument("--no-judge", action="store_true", help="retrieval + rule metrics only")
+    p.add_argument(
+        "--refusal-floor",
+        type=float,
+        default=RERANK_FLOOR,
+        help=f"min top reranker score before generating (ADR 0025; default {RERANK_FLOOR}; "
+        "0 turns it off, for tuning it on dev)",
+    )
     p.add_argument(
         "--corpus-filter",
         action="store_true",
@@ -207,6 +215,7 @@ def main() -> int:
                 use_judge=not a.no_judge,
                 generator_reasoning=a.reasoning,
                 figure_images=not a.no_figure_images,
+                refusal_floor=a.refusal_floor,
             )
         except JudgeConfigError as exc:
             print(f"error: {exc}", file=sys.stderr)
@@ -225,6 +234,7 @@ def main() -> int:
             generator_reasoning=a.reasoning,
             corpus_filter=a.corpus_filter,
             figure_images=not a.no_figure_images,
+            refusal_floor=None if a.no_rerank else a.refusal_floor,
             judge_model=settings.judge_model if not a.no_judge else None,
             judge_fingerprint=parts.judge_fingerprint,
             embedding_model=settings.embedding_model,

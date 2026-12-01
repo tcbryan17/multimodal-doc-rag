@@ -13,6 +13,7 @@ from multimodal_doc_rag.contracts import AskRequest, AskResponse, Citation, Trac
 from multimodal_doc_rag.fakes import IDK
 from multimodal_doc_rag.models.cost import BudgetExceededError
 from multimodal_doc_rag.protocols import Embedder, Generator, Reranker
+from multimodal_doc_rag.refusal import RERANK_FLOOR, decide_refusal
 from multimodal_doc_rag.search import fetch_figure_pngs, hybrid_search
 from multimodal_doc_rag.types import Passage
 
@@ -81,6 +82,7 @@ class RagPipeline:
         candidates: int = 30,
         top_k: int = 5,
         send_figures: bool = True,
+        refusal_floor: float | None = RERANK_FLOOR,
     ) -> None:
         self._conn = conn
         self._embedder = embedder
@@ -91,8 +93,16 @@ class RagPipeline:
         # False only for the eval's "figure image vs description only" comparison (ADR 0011):
         # the generator then answers from the vision description alone.
         self._send_figures = send_figures
+        # ADR 0025: minimum top reranker score before generation. None = no floor (the eval's
+        # --no-rerank comparison, whose stand-in scores are not relevance scores).
+        self._refusal_floor = refusal_floor
 
-    def _rerank(self, question: str, passages: list[Passage]) -> tuple[list[Passage], str]:
+    def _rerank(
+        self, question: str, passages: list[Passage]
+    ) -> tuple[list[Passage], list[float] | None, str]:
+        """The top_k passages, their reranker scores (None on the fallback path, where the
+        passages still carry RRF scores that must never be compared with a reranker floor),
+        and a trace detail."""
         try:
             ranked = self._reranker.rerank(question, [p.content for p in passages], self._top_k)
             kept = [replace(passages[i], score=score) for i, score in ranked[: self._top_k]]
@@ -101,8 +111,8 @@ class RagPipeline:
         except Exception as exc:  # noqa: BLE001 - reranking is an optimisation, never fatal
             # ADR 0009: fall back to hybrid (RRF) order, so a reranker outage costs quality,
             # not availability.
-            return passages[: self._top_k], f"rerank skipped: {type(exc).__name__}"
-        return kept, f"kept {len(kept)} of {len(passages)}"
+            return passages[: self._top_k], None, f"rerank skipped: {type(exc).__name__}"
+        return kept, [p.score for p in kept], f"kept {len(kept)} of {len(passages)}"
 
     def ask(self, request: AskRequest) -> AskResponse:
         return self.run(request).response
@@ -128,7 +138,7 @@ class RagPipeline:
         )
         mark("retrieve", f"{len(candidates)} candidates")
 
-        passages, detail = self._rerank(request.question, candidates)
+        passages, rerank_scores, detail = self._rerank(request.question, candidates)
         mark("rerank", detail)
 
         figures = (
@@ -138,15 +148,35 @@ class RagPipeline:
         )
         mark("figures", f"{len(figures)} images" + ("" if self._send_figures else " (withheld)"))
 
-        if not passages:  # nothing retrieved: don't ask a model to answer from nothing
-            mark("generate", "skipped: no passages")
+        # Refusal, check 1 of 2 (ADR 0025): no passages, or none the reranker found relevant.
+        # Skipping the model saves its cost; the passages are kept so the eval still scores
+        # retrieval.
+        before = decide_refusal(passages, rerank_scores, None, (), floor=self._refusal_floor)
+        if before.refuse:
+            mark("generate", f"skipped: {before.reason}")
             return PipelineRun(
-                AskResponse(answer=IDK, citations=[], trace=trace), passages=[], cited_chunk_ids=()
+                AskResponse(answer=IDK, citations=[], trace=trace),
+                passages=passages,
+                cited_chunk_ids=(),
             )
         answer = self._generator.generate(request.question, passages, figures)
         by_id = {p.chunk_id: p for p in passages}
         # Defensive: the generator contract says ids are a subset, but never trust it blindly.
         cited = tuple(cid for cid in answer.cited_chunk_ids if cid in by_id)
+        # Refusal, check 2 of 2: an answer with no valid citation is unsupported, so the
+        # reader gets IDK instead. generated_text stays None so the eval judge grades what
+        # the reader saw, not the discarded text.
+        after = decide_refusal(
+            passages, rerank_scores, answer.text, cited, floor=self._refusal_floor
+        )
+        if after.refuse:
+            mark("generate", f"refused: {after.reason}")
+            return PipelineRun(
+                AskResponse(answer=IDK, citations=[], trace=trace),
+                passages=passages,
+                cited_chunk_ids=(),
+                figures=figures,
+            )
         citations = [_citation(by_id[cid]) for cid in cited]
         mark("generate", f"{len(citations)} citations")
         return PipelineRun(

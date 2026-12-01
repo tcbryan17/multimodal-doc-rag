@@ -270,3 +270,53 @@ def test_answer_markers_match_the_citation_list(db_conn: Conn, tmp_path: Path) -
     assert run.cited_chunk_ids == (run.passages[1].chunk_id, run.passages[0].chunk_id)
     # The judge keeps the model's own numbering, which matches the passages it is shown.
     assert run.generated_text == "Second source [2]. First source [1]."
+
+
+# --- refusal (ADR 0025): the floor before generation, the citation check after ----------
+
+
+class LowReranker:
+    """Every passage scores below the refusal floor: retrieval found nothing relevant."""
+
+    def rerank(self, query: str, documents: Sequence[str], top_n: int) -> list[tuple[int, float]]:
+        return [(i, 0.01) for i in range(min(top_n, len(documents)))]
+
+
+class UncitedGenerator(SpyGenerator):
+    """Answers without citing anything, as a model answering from memory would."""
+
+    def generate(
+        self, question: str, passages: Sequence[Passage], figures: Mapping[int, bytes]
+    ) -> GeneratedAnswer:
+        super().generate(question, passages, figures)
+        return GeneratedAnswer("Revenue was 5.", ())
+
+
+def test_low_rerank_score_refuses_without_calling_generator(db_conn: Conn, tmp_path: Path) -> None:
+    _ingest(db_conn, tmp_path, "a", Corpus.FAA, "# Ch\n\naltimeter pressure")
+    gen = SpyGenerator()
+    run = _pipeline(db_conn, gen, reranker=LowReranker()).run(AskRequest(question="altimeter"))
+    assert gen.calls == 0
+    assert run.response.answer == IDK and run.response.citations == []
+    assert run.passages  # kept, so the eval still scores retrieval
+    assert run.response.trace[-1].detail == "skipped: below rerank floor"
+
+
+def test_floor_off_lets_low_scores_through(db_conn: Conn, tmp_path: Path) -> None:
+    _ingest(db_conn, tmp_path, "a", Corpus.FAA, "# Ch\n\naltimeter pressure")
+    gen = SpyGenerator()
+    pipe = _pipeline(db_conn, gen, reranker=LowReranker(), refusal_floor=None)
+    assert pipe.ask(AskRequest(question="altimeter")).answer == "answer"
+    assert gen.calls == 1
+
+
+def test_uncited_answer_becomes_idk(db_conn: Conn, tmp_path: Path) -> None:
+    _ingest(db_conn, tmp_path, "a", Corpus.FAA, "# Ch\n\naltimeter pressure")
+    gen = UncitedGenerator()
+    run = _pipeline(db_conn, gen).run(AskRequest(question="altimeter pressure"))
+    assert gen.calls == 1  # the model was asked: this is the check after generation
+    assert run.response.answer == IDK and run.response.citations == []
+    assert run.cited_chunk_ids == ()
+    assert run.generated_text is None  # the judge grades what the reader saw
+    assert run.response.trace[-1].detail == "refused: no valid citations"
+    assert [t.step for t in run.response.trace] == ["retrieve", "rerank", "figures", "generate"]
