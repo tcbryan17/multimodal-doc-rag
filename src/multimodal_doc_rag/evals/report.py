@@ -19,9 +19,11 @@ from multimodal_doc_rag.evals.results import (
     RetrievedPassage,
 )
 
-# (metric key, column title). recall's @k is filled in from the config.
+# (metric key, column title). The @k is filled in from the config (recall_k).
 COLUMNS = (
     ("recall", "recall@{k}"),
+    ("reciprocal_rank", "MRR@{k}"),
+    ("ndcg", "nDCG@{k}"),
     ("citation_accuracy", "citation acc."),
     ("numeric_match", "numeric match"),
     ("correctness", "correctness"),

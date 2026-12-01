@@ -24,6 +24,7 @@ from multimodal_doc_rag.contracts import AskRequest
 from multimodal_doc_rag.evals.gold import GoldItem, InjectionItem
 from multimodal_doc_rag.evals.judge import Judge, JudgeVerdict
 from multimodal_doc_rag.evals.metrics import item_metrics
+from multimodal_doc_rag.evals.rank_metrics import ndcg_at_k, reciprocal_rank
 from multimodal_doc_rag.evals.results import (
     EvalReport,
     InjectionResult,
@@ -139,6 +140,14 @@ def evaluate_item(
     result.cited_chunk_ids = list(run.cited_chunk_ids)
     result.retrieved = _retrieved(run)
     result.metrics = item_metrics(item, answer, run.passages, run.cited_chunk_ids, recall_k)
+    # Report-only rank metrics (ADR 0027), at the same k as recall. None for unanswerable
+    # items, which have no gold pages to find.
+    result.metrics["reciprocal_rank"] = (
+        reciprocal_rank(item.gold_pages, run.passages, recall_k) if item.answerable else None
+    )
+    result.metrics["ndcg"] = (
+        ndcg_at_k(item.gold_pages, run.passages, recall_k) if item.answerable else None
+    )
     result.judged_answer = _judge_text(run)
     if judge is not None:
         result.verdict, result.judge_error, result.judge_cost_usd = _safe_judge(
