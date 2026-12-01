@@ -29,8 +29,7 @@ Who does each step: **you type** (code or answers you write), **you decide**, **
 
 ### Calibration
 
-5. **You type: `src/multimodal_doc_rag/evals/agreement_stats.py`** (`weighted_kappa`, `kappa_bootstrap_ci`).
-   - **Claude:** wires them into `calibrate_judge.py agreement`, beside the existing kappa (not a gate).
+5. **Done (2026-12-01): weighted kappa and the kappa interval** (ADR 0029), written by Claude at the owner's request and shown in the calibration report beside the gate.
    - **You type:** guide 12's answers.
 6. **You grade: about 30 baseline answers** (at least 25, details below).
 

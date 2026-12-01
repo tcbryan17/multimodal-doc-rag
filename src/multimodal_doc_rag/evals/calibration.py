@@ -21,6 +21,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from multimodal_doc_rag.evals.agreement_stats import kappa_bootstrap_ci, weighted_kappa
 from multimodal_doc_rag.evals.judge import JudgeVerdict
 from multimodal_doc_rag.evals.metrics import stratified_sample
 from multimodal_doc_rag.evals.results import EvalReport, ItemResult
@@ -295,6 +296,11 @@ class DimensionAgreement(BaseModel):
     raw: float
     kappa: float | None
     confusion: list[tuple[str, str, int]]  # (judge grade, human grade, count), sorted
+    # Reported BESIDE the gate, never instead of it (ADR 0029). The gate uses `kappa`.
+    # Quadratic weighted kappa: a near miss (1 vs 0.5) costs less than a far one (1 vs 0).
+    # Equal to `kappa` for a two-grade dimension such as faithfulness.
+    weighted_kappa: float | None = None
+    kappa_ci: tuple[float, float] | None = None  # 95% percentile bootstrap over items
 
 
 class AgreementReport(BaseModel):
@@ -325,6 +331,8 @@ def agreement(entries: Sequence[CalibrationEntry]) -> AgreementReport:
             n=len(graded),
             raw=raw_agreement(judge, human),
             kappa=cohens_kappa(judge, human),
+            weighted_kappa=weighted_kappa(judge, human, "quadratic"),
+            kappa_ci=kappa_bootstrap_ci(judge, human),
             confusion=[(f"{j:g}", f"{h:g}", c) for (j, h), c in pairs],
         )
     return AgreementReport(
@@ -354,10 +362,23 @@ def render_summary(report: AgreementReport, judge_model: str | None = None) -> s
     lines.append(
         f"The owner hand-graded {report.n_graded} answers without seeing the judge's verdicts{who}."
     )
-    lines += ["", "| dimension | n | raw agreement | Cohen's kappa |", "|---|---|---|---|"]
+    lines += [
+        "",
+        "| dimension | n | raw agreement | Cohen's kappa (the gate) | kappa 95% CI "
+        "| weighted kappa (quadratic) |",
+        "|---|---|---|---|---|---|",
+    ]
     for dim, d in report.dimensions.items():
         kappa = "undefined" if d.kappa is None else f"{d.kappa:.2f} ({interpret_kappa(d.kappa)})"
-        lines.append(f"| {dim} | {d.n} | {d.raw:.0%} | {kappa} |")
+        ci = "-" if d.kappa_ci is None else f"[{d.kappa_ci[0]:.2f}, {d.kappa_ci[1]:.2f}]"
+        wk = "-" if d.weighted_kappa is None else f"{d.weighted_kappa:.2f}"
+        lines.append(f"| {dim} | {d.n} | {d.raw:.0%} | {kappa} | {ci} | {wk} |")
+    lines += [
+        "",
+        "The gate is Cohen's kappa on its point estimate (ADR 0016). The interval shows how "
+        "much it could move with a different sample of the same size; weighted kappa gives "
+        "partial credit for near misses (ADR 0029). Neither changes the gate.",
+    ]
     for dim, d in report.dimensions.items():
         lines += ["", f"Confusion for {dim} (rows: judge, columns: human):", ""]
         human_grades = sorted({h for _, h, _ in d.confusion}, key=float)

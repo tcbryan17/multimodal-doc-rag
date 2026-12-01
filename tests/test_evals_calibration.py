@@ -222,3 +222,17 @@ def test_agreement_carries_the_judge_and_refuses_a_mix(tmp_path: Path) -> None:
         agreement(mixed)
     # Old files without the fields still load; the release check then blocks on them.
     assert agreement([entry("a", 1.0, 1.0)]).judge_fingerprint is None
+
+
+def test_agreement_reports_weighted_kappa_and_interval_beside_the_gate() -> None:
+    # ADR 0029. Correctness has a near miss (1 vs 0.5) and a far one (1 vs 0).
+    grades = [(1.0, 1.0), (1.0, 0.5), (0.0, 0.0), (0.5, 0.5), (1.0, 0.0), (0.0, 0.0)]
+    rep = agreement([entry(str(i), j, h) for i, (j, h) in enumerate(grades)])
+    c = rep.dimensions["correctness"]
+    assert c.kappa is not None and c.weighted_kappa is not None and c.kappa_ci is not None
+    assert c.weighted_kappa != pytest.approx(c.kappa)  # partial credit changes the number
+    assert c.kappa_ci[0] <= c.kappa <= c.kappa_ci[1]
+    assert rep.dimensions["faithfulness"].weighted_kappa is None  # one grade only: undefined
+    md = render_summary(rep)
+    assert "kappa 95% CI" in md and "weighted kappa (quadratic)" in md
+    assert "Neither changes the gate." in md

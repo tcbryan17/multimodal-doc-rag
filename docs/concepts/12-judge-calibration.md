@@ -12,8 +12,8 @@ Calibration asks how far the judge can be trusted. The owner hand-grades about 3
 - `src/multimodal_doc_rag/evals/judge.py::judge_fingerprint`
 - `src/multimodal_doc_rag/evals/gates.py::check_calibration`
 - `src/multimodal_doc_rag/evals/gates.py::calibration_problems`
-- `src/multimodal_doc_rag/evals/agreement_stats.py::kappa_bootstrap_ci` (gap: stub)
-- `src/multimodal_doc_rag/evals/agreement_stats.py::weighted_kappa` (gap: stub)
+- `src/multimodal_doc_rag/evals/agreement_stats.py::kappa_bootstrap_ci`
+- `src/multimodal_doc_rag/evals/agreement_stats.py::weighted_kappa`
 
 ## What was chosen and why
 ADR 0011 requires the judge to be measured against human grades. ADR 0016 turns that into a gate (kappa at least 0.60, on the worse dimension), because if the judge disagrees with the owner its correctness and faithfulness scores cannot be trusted. ADR 0017 sets the minimum at 25 hand grades. ADR 0019 ties calibration to one judge configuration. The fingerprint is computed, not a hand-kept version string, so it cannot drift from the code, and it changes when the system prompt or the message layout changes. A mismatch blocks release, as missing evidence does elsewhere. The cost is that any judge change, even a typo, means grading again. ADR 0020 says the calibration grades must be the owner's, even though the dev gold set was reviewed by Claude.
@@ -31,7 +31,7 @@ ADR 0011 requires the judge to be measured against human grades. ADR 0016 turns 
 ## Evidence
 - `tests/test_evals_calibration.py` pins kappa and the agreement report.
 - Not measured yet: the judge's kappa. No hand grades exist, and the baseline run that they sample from has not happened. To measure it, run `scripts/calibrate_judge.py sample --n 30`, grade, then `agreement`.
-- With 25 to 30 grades, kappa will have a wide interval. That is why the stub for a bootstrap interval exists. Neither the interval width nor the effect of the 0 / 0.5 / 1 scale on kappa has been measured.
+- With 25 to 30 grades, kappa has a wide interval: in a simulation, kappa 0.79 from 25 grades gave a 95% bootstrap interval of [0.54, 1.00]. The calibration report now shows the interval and quadratic weighted kappa beside the gate (ADR 0029). Neither has been measured on real grades yet.
 
 ## Interview questions
 1. Explain Cohen's kappa to someone who only knows percentages. Why is 90% agreement not enough?
