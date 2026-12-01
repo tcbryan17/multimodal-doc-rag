@@ -145,6 +145,7 @@ def test_evaluate_item_scores_answer_and_judge() -> None:
     assert r.error is None and r.answer.startswith("It is $5 million")
     assert r.metrics["recall"] == 1.0 and r.metrics["numeric_match"] == 1.0
     assert r.metrics["citation_accuracy"] == 1.0
+    assert r.metrics["reciprocal_rank"] == 1.0 and r.metrics["ndcg"] == 1.0  # ADR 0027
     assert r.verdict is not None and r.verdict.correctness == 1.0
     assert r.cited_chunk_ids == [1] and r.retrieved[0].doc == "d1"
     assert r.retrieved[0].content == "text"  # full passage text is kept for error analysis
@@ -267,6 +268,7 @@ def test_unanswerable_item_abstention() -> None:
     item = gold("u-1", answerable=False, reference_answer=None, gold_pages=[])
     ok = evaluate_item(item, StubPipeline(answer=IDK), FakeJudge(), CostMeter(cap_usd=1.0))
     assert ok.metrics["abstention"] == 1.0 and ok.metrics["recall"] is None
+    assert ok.metrics["reciprocal_rank"] is None and ok.metrics["ndcg"] is None
     assert ok.verdict is not None and ok.verdict.correctness == 1.0
     bad = evaluate_item(item, StubPipeline(answer="42"), FakeJudge(), CostMeter(cap_usd=1.0))
     assert bad.metrics["abstention"] == 0.0

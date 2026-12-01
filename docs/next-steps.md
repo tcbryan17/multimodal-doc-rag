@@ -21,8 +21,7 @@ Who does each step: **you type** (code or answers you write), **you decide**, **
 1. **Done (2026-12-01): refusal, option (d)** (ADR 0025). The owner chose (d) and Claude wrote it. The 0.10 floor was confirmed on dev with two runs with the floor off: 11/11 unanswerables refused, 0/107 answerables. Those runs also exposed a provider content filter that blocked the reranker on phone-like strings; the reranker's input is now masked (ADR 0026).
    - **You type:** guide 9's interview answers (`docs/concepts/09-prompt-citations-refusal.md`).
    - **Optional, Claude:** record in each report whether the reranker fell back, so the next silent failure shows up without reading scores (ADR 0026).
-2. **You type: `src/multimodal_doc_rag/evals/rank_metrics.py`** (`reciprocal_rank`, `ndcg_at_k`). Every report stores its retrieved passages in order, so MRR and nDCG can also be filled in afterwards for any run.
-   - **Claude:** wires both into the eval report (report-only, never a gate).
+2. **Done (2026-12-01): MRR and nDCG@k** (ADR 0027), written by Claude at the owner's request and shown in every report. Gold pages are treated as alternatives.
    - **You type:** guide 10's answers.
 3. **You decide: the judge prompt** (`evals/judge.py`, your concept code). "Keep it as is" is a valid answer, but say it: the fingerprint locks at calibration (ADR 0019).
    - **You type:** guide 11's answers.
