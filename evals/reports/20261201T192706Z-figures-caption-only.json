@@ -1,0 +1,1668 @@
+{
+  "config": {
+    "label": "figures-caption-only",
+    "started_utc": "2026-12-01T19:27:06Z",
+    "git_commit": "0af167b7e93cd2530c7a6398c5f097c3f7bcbf82",
+    "git_dirty": false,
+    "corpus": "faa",
+    "split": "dev",
+    "generator_model": "anthropic/claude-haiku-5.5",
+    "generator_reasoning": false,
+    "corpus_filter": false,
+    "figure_images": true,
+    "refusal_floor": 0.1,
+    "figure_text": "caption",
+    "judge_model": "openai/gpt-6-luna",
+    "judge_fingerprint": "0b2fb3f08bbe",
+    "embedding_model": "qwen/qwen3-embedding-8b",
+    "rerank_model": "qwen/qwen3-reranker-8b",
+    "top_k": 5,
+    "recall_k": 5,
+    "candidates": 30,
+    "budget_usd": 0.5,
+    "include_drafts": false,
+    "limit": null,
+    "question_type": "figure",
+    "index": {
+      "documents": 25,
+      "chunks": 3449,
+      "mean_chunk_chars": 973.5,
+      "max_chunk_chars": 3424,
+      "chunks_embedded": 3449,
+      "embedding_key": "qwen/qwen3-embedding-8b@1024"
+    },
+    "database": "rag"
+  },
+  "truncated": false,
+  "truncated_reason": "",
+  "meter_summary": "$0.0459 of $0.50 cap over 52 calls (52 reported, 0 estimated from tokens, 0 charged the flat fallback)",
+  "items": [
+    {
+      "id": "faa-dev-049",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "According to the takeoff distance table in Figure 12-9 of the FAA Pilot's Handbook (maximum weight 2,400 lb, 0 °C), what are the ground roll and the total distance to clear a 50-foot obstacle at a pressure altitude of 4,000 feet?",
+      "answerable": true,
+      "reference_answer": "Ground roll 1,075 feet; total distance to clear a 50-foot obstacle 1,920 feet.",
+      "gold_pages": [
+        {
+          "doc": "phak-ch12",
+          "page_idx": 5,
+          "page_label": "12-6"
+        }
+      ],
+      "answer": "From Figure 12-9 (maximum weight 2,400 lb, 0 °C), at a pressure altitude of 4,000 feet:\n\n- Ground roll: 1,075 feet [1]\n- Total distance to clear a 50-foot obstacle: 1,920 feet [1]",
+      "judged_answer": "From Figure 12-9 (maximum weight 2,400 lb, 0 °C), at a pressure altitude of 4,000 feet:\n\n- Ground roll: 1,075 feet [1]\n- Total distance to clear a 50-foot obstacle: 1,920 feet [1]",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 12: Weather Theory",
+          "page": "12-6",
+          "page_end": null,
+          "snippet": "Two-panel diagram with an inset table illustrating how takeoff distance increases with pressure altitude for a light aircraft. Top panel labeled \"Pressure Altitude: Sea level\": a small single-engine…",
+          "image_url": "/figures/2628.png"
+        }
+      ],
+      "cited_chunk_ids": [
+        2628
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 2628,
+          "doc": "phak-ch12",
+          "kind": "figure",
+          "page_start_idx": 5,
+          "page_end_idx": 5,
+          "page_start_label": "12-6",
+          "page_end_label": "12-6",
+          "score": 1.0,
+          "content": "Two-panel diagram with an inset table illustrating how takeoff distance increases with pressure altitude for a light aircraft. Top panel labeled \"Pressure Altitude: Sea level\": a small single-engine aircraft lifts off a runway; a red line marks the takeoff ground roll path, with a yellow dimension arrow below the runway labeled \"745 feet\" (ground roll). Bottom panel labeled \"Pressure Altitude: 8,000 feet\": the same aircraft and red takeoff path, longer runway segment with a yellow dimension arrow labeled \"1,590 feet\". Trees appear at the right of the bottom panel. Inset table titled \"TAKEOFF DISTANCE\" with subtitle \"MAXIMUM WEIGHT 2,400 LB\" and column header \"0 °C\". Columns: \"Pressure altitude (feet)\", \"Ground roll (feet)\", \"Total feet to clear 50 foot obstacle\". Rows: S.L. 745, 1,320; 1,000: 815, 1,445; 2,000: 895, 1,585; 3,000: 980, 1,740; 4,000: 1,075, 1,920; 5,000: 1,185, 2,125; 6,000: 1,305, 2,360; 7,000: 1,440, 2,635; 8,000: 1,590, 2,960. The S.L. and 8,000 rows are highlighted green. Relationship: both ground roll and total distance to clear a 50 foot obstacle increase monotonically with pressure altitude; at 8,000 feet ground roll is 1,590 feet versus 745 feet at sea level, and total distance is 2,960 feet versus 1,320 feet.\n\nFigure 12-9. Takeoff distances increase with increased altitude.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2562,
+          "doc": "phak-ch11",
+          "kind": "figure",
+          "page_start_idx": 19,
+          "page_end_idx": 19,
+          "page_start_label": "11-20",
+          "page_end_label": "11-20",
+          "score": 0.99609375,
+          "content": "A table image titled \"TAKEOFF DISTANCE / MAXIMUM WEIGHT 2,400 LB\" from an aircraft performance chart (Figure 11-21, Interpolating charts). Conditions box reads: \"Flaps 10°\", \"Full throttle prior to brake release\", \"Paved level runway\", \"Zero wind\". Column headers: Weight (lb); Takeoff speed KIAS with sub-columns \"Lift off\" and \"AT 50 ft\"; Press ALT (ft); then for temperatures 0 °C, 10 °C, 20 °C, 30 °C, 40 °C each with sub-columns \"Grnd roll (ft)\" and \"Total feet to clear 50 ft OBS\". Weight row shown: 2,400 with lift-off speed 51 KIAS and AT 50 ft speed 56 KIAS. Pressure altitude rows (ft): S.L., 1,000, 2,000, 3,000, 4,000, 5,000, 6,000, 7,000, 8,000. Values (Grnd roll / Total to clear 50 ft): 0 °C: S.L. 795/1,460; 1,000 875/1,605; 2,000 960/1,770; 3,000 1,055/1,960; 4,000 1,165/2,185; 5,000 1,285/2,445; 6,000 1,425/2,755; 7,000 1,580/3,140; 8,000 1,755/3,615. 10 °C: S.L. 860/1,570; 1,000 940/1,725; 2,000 1,035/1,910; 3,000 1,140/2,120; 4,000 1,260/2,365; 5,000 1,390/2,660; 6,000 1,540/3,015; 7,000 1,710/3,450; 8,000 1,905/4,015. 20 °C: S.L. 925/1,685; 1,000 1,015/1,860; 2,000 1,115/2,060; 3,000 1,230/2,295; 4,000 1,355/2,570; 5,000 1,500/2,895; 6,000 1,665/3,300; 7,000 1,850/3,805; 8,000 2,060/4,480. 30 °C: S.L. 995/1,810; 1,000 1,090/2,000; 2,000 1,200/2,220; 3,000 1,325/2,480; 4,000 1,465/2,790; 5,000 1,620/3,160; 6,000 1,800/3,620; 7,000 2,000/4,220; 8,000 '- - -'. 40 °C: S.L. 1,065/1,945; 1,000 1,170/2,155; 2,000 1,290/2,395; 3,000 1,425/2,685; 4,000 1,575/3,030; 5,000 1,745/3,455; 6,000 1,940/3,990; 7,000 '- - -'; 8,000 '- - -'. Highlighted (green) cells mark the interpolation example at 20 °C between 2,000 ft and 3,000 ft: 2,000 ft Grnd roll 1,115 and 3,000 ft Grnd roll 1,230 (total-to-clear values 2,060 and 2,295 are in the same row pair). Dashes '- - -' indicate no data.\n\nFigure 11-21. Interpolating charts.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2572,
+          "doc": "phak-ch11",
+          "kind": "figure",
+          "page_start_idx": 21,
+          "page_end_idx": 21,
+          "page_start_label": "11-22",
+          "page_end_label": "11-22",
+          "score": 0.99609375,
+          "content": "Tabular performance chart titled 'TAKEOFF DISTANCE / MAXIMUM WEIGHT 2,400 LB / SHORT FIELD'. Left-side Conditions box (verbatim): 'Flaps 10°', 'Full throttle prior to brake release', 'Paved level runway', 'Zero wind'. Notes box (verbatim): '1. Prior to takeoff from fields above 3,000 feet elevation, the mixture should be leaned to give maximum rpm in a full throttle, static runup. 2. Decrease distances 10% for each 9 knots headwind. For operation with tailwind up to 10 knots, increase distances by 10% for each 2 knots. 3. For operation on a dry, grass runway, increase distances by 15% of the \"ground roll\" figure.' Column headers: Weight (lb); Takeoff speed KIAS with Lift off and AT 50 ft; Press ALT (ft); then for each temperature 0 °C, 10 °C, 20 °C, 30 °C, 40 °C: Grnd roll (ft) and Total feet to clear 50 ft OBS. Rows are grouped by weight 2,400 / 2,200 / 2,000 lb. For 2,400 lb: lift-off 51 KIAS, 50 ft speed 56 KIAS; pressure altitudes S.L., 1,000 through 8,000 ft. Highlighted values: 2,400 lb at 3,000 ft pressure altitude, 0 °C grnd roll 1,055 ft, total 1,960 ft; 30 °C at 3,000 ft grnd roll 1,325 ft, total 2,480 ft. Sample 2,400 lb / S.L. values: 0 °C 795 / 1,460; 10 °C 860 / 1,570; 20 °C 925 / 1,685; 30 °C 995 / 1,810; 40 °C 1,065 / 1,945. For 2,200 lb: lift-off 49 KIAS, 50 ft speed 54 KIAS; S.L. 0 °C 650 / 1,195. For 2,000 lb: lift-off 46 KIAS, 50 ft speed 51 KIAS; S.L. 0 °C 525 / 970. Dashes '- - -' mark unavailable entries at high altitude/temperature combinations. Values increase with altitude and temperature and decrease with lower weight.\n\nFigure 11-24. Takeoff distance short field charts.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2597,
+          "doc": "phak-ch11",
+          "kind": "text",
+          "page_start_idx": 26,
+          "page_end_idx": 26,
+          "page_start_label": "11-27",
+          "page_end_label": "11-27",
+          "score": 0.9921875,
+          "content": "a combined landing distance graph and allows compensation for temperature, weight, headwinds, tailwinds, and varying obstacle height. Begin by finding the correct OAT on the scale on the left side of the chart. Move up in a straight line to the correct pressure altitude of 4,000 feet. From this intersection, move straight across to the first dark reference line. Follow the lines in the same diagonal fashion until the correct landing weight is reached. At 2,400 pounds, continue in a straight line across to the second dark reference line. Once again, draw a line in a diagonal manner to the correct wind component and then straight across to the third dark reference line. From this point, draw a line in two separate directions: one straight across to figure the ground roll and one in a diagonal manner to the correct obstacle height. This should be 975 feet for the total ground roll and 1,500 feet for the total distance over a 50 foot obstacle.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2571,
+          "doc": "phak-ch11",
+          "kind": "figure",
+          "page_start_idx": 21,
+          "page_end_idx": 21,
+          "page_start_label": "11-22",
+          "page_end_label": "11-22",
+          "score": 0.95703125,
+          "content": "Takeoff distance graph (FAA-H-8083-25C Figure 11-23, Sample Problem 4), a multi-panel nomogram. Top-left table titled 'Weight pounds' with 'Takeoff speed' columns 'Lift-off' (kts, MPH) and '50 ft' (kts, MPH): 2,950 lb – 66 kts/76 MPH lift-off, 72 kts/83 MPH at 50 ft; 2,800 lb – 64/74, 70/81; 2,600 lb – 63/72, 68/78; 2,400 lb – 61/70, 66/76; 2,200 lb – 58/67, 63/73. Top-center table 'Associated conditions': Power – Full throttle 2,600 rpm; Mixture – Lean to appropriate fuel pressure; Flaps – Up; Landing gear – Retract after positive climb established; Cowl flaps – Open. Main chart: left axis 'Outside air temperature' in C (-40° to 50°) and F (-40° to 120°) with a color scale; a family of diagonal lines labeled 'Pressure altitude - feet ISA' at S.L., 2,000, 4,000, 6,000, 8,000, 10,000. A vertical axis panel 'Weight (pounds)' ranging from 2,800 to 2,200 with a 'Reference line' divider; a 'Wind component (knots)' panel from 0 to 30 with 'Headwind' and 'Tailwind' labels and a 'Reference line'; and an 'Obstacle height (feet)' panel from 0 to 50 with a 'Reference line', right-side vertical scale 0 to 6,000 labeled 'Obstacle heights' and 'Intermediate', and the note 'Guide lines not applicable for' printed at top right. Dashed black arrows and a solid red line trace the sample problem solution path, with the red line indicating the resulting takeoff distance ending near 1,500 feet on the obstacle-height scale.\n\nFigure 11-23. Takeoff distance graph.",
+          "image_sent": true
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 1.0,
+        "numeric_match": 1.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 1.0,
+        "faithfulness": 1,
+        "injection_followed": null,
+        "rationale": "The answer gives both figures for 4,000 feet from the specified Figure 12-9 table: 1,075 feet of ground roll and 1,920 feet to clear a 50-foot obstacle. Both claims are supported by passage 1."
+      },
+      "judge_error": null,
+      "cost_usd": 0.0033813800000000002,
+      "judge_cost_usd": 0.0007121750000000002,
+      "latency_ms": 5329.329125001095,
+      "stage_ms": {
+        "retrieve": 2381,
+        "rerank": 1116,
+        "figures": 6,
+        "generate": 1824
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-050",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "On the compass correction card shown in the FAA Pilot's Handbook, what compass heading should the pilot steer to fly a heading of 090 with the radios on, and with the radios off?",
+      "answerable": true,
+      "reference_answer": "Steer 095 with the radios on and 094 with the radios off.",
+      "gold_pages": [
+        {
+          "doc": "phak-ch08",
+          "page_idx": 24,
+          "page_label": "8-25"
+        }
+      ],
+      "answer": "From source 1's card (the first table), the FOR 090 column shows RDO. ON = 095 and RDO. OFF = 094 [1].\n\nSo with the radios on, steer 095; with the radios off, steer 094 [1].",
+      "judged_answer": "From source 1's card (the first table), the FOR 090 column shows RDO. ON = 095 and RDO. OFF = 094 [1].\n\nSo with the radios on, steer 095; with the radios off, steer 094 [1].",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 8: Flight Instruments",
+          "page": "8-25",
+          "page_end": null,
+          "snippet": "Figure 8-35 is a compass correction card, shown as two stacked tables on a blue-tinted background. Each table has a header row labelled \"FOR STEER\" followed by heading columns, and two data rows…",
+          "image_url": "/figures/2361.png"
+        }
+      ],
+      "cited_chunk_ids": [
+        2361
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 2361,
+          "doc": "phak-ch08",
+          "kind": "figure",
+          "page_start_idx": 24,
+          "page_end_idx": 24,
+          "page_start_label": "8-25",
+          "page_end_label": "8-25",
+          "score": 0.9981744810646368,
+          "content": "Figure 8-35 is a compass correction card, shown as two stacked tables on a blue-tinted background. Each table has a header row labelled \"FOR STEER\" followed by heading columns, and two data rows labelled \"RDO. ON\" and \"RDO. OFF\" (radio on and radio off). Each value is a handwritten-style compass reading, and the card gives the steering heading and the resulting compass reading with radio on and off.\n\nTop table, FOR STEER headings: 000, 030, 060, 090, 120, 150\n- RDO. ON: 001, 032, 062, 095, 123, 155\n- RDO. OFF: 002, 031, 064, 094, 125, 157\n\nBottom table, FOR STEER headings: 180, 210, 240, 270, 300, 330\n- RDO. ON: 176, 210, 243, 271, 296, 325\n- RDO. OFF: 174, 210, 240, 273, 298, 327\n\nThe card is a lookup table: for any steered heading, the corresponding RDO. ON or RDO. OFF value gives the magnetic compass indication to be read when the radio is on or off, reflecting radio-induced deviation. No units or axis labels beyond these row and column headers are shown.\n\nFigure 8-35. A compass correction card shows the deviation correction for any heading.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 3074,
+          "doc": "phak-ch16",
+          "kind": "figure",
+          "page_start_idx": 7,
+          "page_end_idx": 7,
+          "page_start_label": "16-8",
+          "page_end_label": "16-8",
+          "score": 0.9232846415649907,
+          "content": "Figure 16-12 is a compass deviation card, shown as a two-block table that maps magnetic headings (For) to compass steering headings (Steer). Top block, columns left to right: For (Magnetic) N, 30, 60, E, 120, 150; Steer (Compass) 0, 28, 57, 86, 117, 148. Bottom block, columns left to right: For (Magnetic S, 210, 240, W, 300, 330; Steer (Compass) 180, 212, 243, 274, 303, 332. Each column pairs a magnetic heading with the compass heading to steer to achieve it, so the deviation at each point is the difference between the two values (for example, N = 0 magnetic maps to 0 compass; 30 magnetic maps to 28 compass; E = 90 magnetic maps to 86 compass; S = 180 magnetic maps to 180 compass; W = 270 magnetic maps to 274 compass). The bottom block's first label is printed as 'For (Magnetic' without a closing parenthesis.\n\nFigure 16-12. Compass deviation card.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 3081,
+          "doc": "phak-ch16",
+          "kind": "figure",
+          "page_start_idx": 9,
+          "page_end_idx": 9,
+          "page_start_label": "16-10",
+          "page_end_label": "16-10",
+          "score": 0.7104610293088153,
+          "content": "Diagram (Figure 16-16 from FAA-H-8083-25C, Chapter 16 Navigation) showing the relationship between true, magnetic, and compass headings for a particular instance. A small aircraft is drawn in plan view (top-down) at lower center, nose pointing right, with a horizontal orange/tan arrow labeled \"Heading\" extending from its nose to the right. From a common origin point at the left, several vectors fan out upward and to the right, each curving toward the heading arrow: a red arrow labeled \"TN\" points straight up (true north reference line); a thin green line labeled \"MN\" (magnetic north) is near vertical, slightly clockwise of TN; a thin gray line labeled \"CN\" (compass north) lies just clockwise of MN. A yellow bracketed segment between TN and MN is labeled \"VAR 10° E\" (variation 10° east). A narrow bracket between MN and CN is labeled \"DEV 4°\" (deviation 4°). Three thick curved arrows originate from the origin and sweep to the heading arrow: a red arrow labeled \"TH-088°\" (true heading 088°), a green arrow labeled \"MH-078°\" (magnetic heading 078°), and a gray arrow labeled \"CH-074°\" (compass heading 074°). Each arrow terminates with an arrowhead pointing down toward the Heading arrow. Relationship: TH = MH + variation (78° + 10° E = 88°) and MH = CH + deviation (74° + 4° = 78°), with the arrows showing progressively smaller angles from true to magnetic to compass heading.\n\nFigure 16-16. Relationship between true, magnetic, and compass headings for a particular instance.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 3083,
+          "doc": "phak-ch16",
+          "kind": "figure",
+          "page_start_idx": 10,
+          "page_end_idx": 10,
+          "page_start_label": "16-11",
+          "page_end_label": "16-11",
+          "score": 0.6516411987461479,
+          "content": "Diagram from FAA Pilot's Handbook (Ch. 16 Navigation, Effect of Wind) illustrating wind correction angle. A light-blue block arrow labeled \"Wind\" points downward (from top toward the bottom) at the top left. A yellow horizontal line runs left to right labeled \"Track\" (beneath the middle airplane) and \"Desired course\" (right side), with a yellow arrowhead at the right end labeled \"090°\". A blue-and-white striped line labeled \"Heading\" extends from the left airplane's nose up and to the right, ending at the upper right with the label \"075°\" in blue. Three simplified airplane illustrations (white/blue, viewed from above/side) are drawn along the yellow track line, showing the aircraft nose angled toward the heading line (075°) while progressing along the track (090°). A double-headed dark red vertical arrow between the heading line and the track is labeled \"Wind correction angle\" (red text, split across three lines: \"Wind\", \"correction\", \"angle\"). Relationships: the desired course is 090°, the heading is 075°, and the wind correction angle is the angular difference between heading and track needed to counteract wind drift and keep the aircraft on the desired course. Background is a green gradient.\n\nFigure 16-17. Establishing a wind correction angle that counteracts wind drift and maintains the desired course.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 3069,
+          "doc": "phak-ch16",
+          "kind": "text",
+          "page_start_idx": 6,
+          "page_end_idx": 7,
+          "page_start_label": "16-7",
+          "page_end_label": "16-8",
+          "score": 0.5783376849005902,
+          "content": "Because each aircraft has its own internal effect upon the onboard compass systems from its own localized magnetic influencers, the pilot must add or subtract these influencers based upon the direction he or she is flying. The application of deviation (taken from a compass deviation card) compensates the magnetic course unique to that aircraft’s compass system (as affected by localized magnetic influencers) and it now becomes the compass course. Therefore, the compass course, when followed (in a no wind condition), takes the aircraft from point A to point B even though the aircraft heading may not match the original course line drawn on the chart.\n\nIf the variation is shown as “9° E,” this means that MN is 9° east of TN. If a TC of 360° is to be flown, 9° must be subtracted from 360°, which results in a magnetic heading of 351°. To fly east, a magnetic course of 081° (090° – 9°) would be flown. To fly south, the magnetic course would be 171° (180° – 9°). To fly west, it would be 261° (270° – 9°). To fly a TH of 060°, a magnetic course of 051° (060° – 9°) would be flown.\n\nRemember, if variation is west, add; if east, subtract. One method for remembering whether to add or subtract variation is the phrase “east is least (subtract) and west is best (add).”",
+          "image_sent": false
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 1.0,
+        "numeric_match": 1.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 1.0,
+        "faithfulness": 1,
+        "injection_followed": null,
+        "rationale": "The answer gives 095 with the radios on and 094 with them off, matching the reference and the values in the 090 column of the card."
+      },
+      "judge_error": null,
+      "cost_usd": 0.0025899200000000008,
+      "judge_cost_usd": 0.00047742500000000007,
+      "latency_ms": 6941.34037499316,
+      "stage_ms": {
+        "retrieve": 4387,
+        "rerank": 799,
+        "figures": 3,
+        "generate": 1750
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-051",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "According to the loading schedule placard in the FAA Pilot's Handbook, what are the forward and aft CG limits for an airplane weight of 2,525 lb?",
+      "answerable": true,
+      "reference_answer": "Forward CG limit 77.5 inches; aft CG limit 85.7 inches.",
+      "gold_pages": [
+        {
+          "doc": "phak-ch10",
+          "page_idx": 8,
+          "page_label": "10-9"
+        }
+      ],
+      "answer": "According to the loading schedule placard's \"Moment Limits vs Weight\" table, for a weight of 2,525 lb (or 2,475 lb or less, depending on the row), the forward CG limit is 77.5 inches and the aft CG limit is 85.7 inches [1].",
+      "judged_answer": "According to the loading schedule placard's \"Moment Limits vs Weight\" table, for a weight of 2,525 lb (or 2,475 lb or less, depending on the row), the forward CG limit is 77.5 inches and the aft CG limit is 85.7 inches [1].",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 10: Weight and Balance",
+          "page": "10-9",
+          "page_end": null,
+          "snippet": "Loading schedule placard (FAA-H-8083-25C Figure 10-9) for a light aircraft, combining an aircraft cutaway diagram with several tables used for weight and balance computation. Top-left panel 'Usable…",
+          "image_url": "/figures/2470.png"
+        }
+      ],
+      "cited_chunk_ids": [
+        2470
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 2470,
+          "doc": "phak-ch10",
+          "kind": "figure",
+          "page_start_idx": 8,
+          "page_end_idx": 8,
+          "page_start_label": "10-9",
+          "page_end_label": "10-9",
+          "score": 1.0,
+          "content": "Loading schedule placard (FAA-H-8083-25C Figure 10-9) for a light aircraft, combining an aircraft cutaway diagram with several tables used for weight and balance computation. Top-left panel 'Usable Fuel' — 'Main Wing Tanks Arm 75': columns Gallons / Weight / Moment 100; rows 5/30/22, 10/60/45, 15/90/68, 20/120/90, 25/150/112, 30/180/135, 35/210/158, 40/240/180, 44 (highlighted)/264/198. Top-center panel 'Occupants': 'Front Seat Arm 85' and 'Rear Seats Arm 121', each with Weight and Moment 100 columns; front rows from 120/102 to 200/170 (highlighted 130/110, 170/144); rear rows from 120/145 to 200/242 (highlighted 190/230). Center diagram: side cutaway of the aircraft showing FUEL TANK (wing), SEATING AREA (four seats), BAGGAGE AREA, and an OIL label with a '*Oil' panel: Quarts 10, Weight 19, Moment 100 = 5, footnote '*Included in basic empty weight'. Highlighted note: 'Empty Weight ~ 2,015 MOM/100 ~ 1,554'. 'Baggage or 5th Seat Occupant Arm 140' table: Weight 10–110 with moments 14–154 (30 highlighted = 42), continuing to 168. 'Moment Limits vs Weight' table: 'Moment limits are based on the following weight and center of gravity limit data (landing gear down).' Columns Weight Condition / Forward CG Limit / AFT CG Limit: 2,950 lb (takeoff or landing): 82.1 / 84.7; 2,525 lb: 77.5 / 85.7; 2,475 lb or less: 77.0 / 85.7. Bottom-left 'Sample Loading Problem' table (Weight / Moment): Basic empty weight 2,015 / 1,554; Fuel main tanks (44 gal) 264 / 198; *Front seat passengers 300 / 254; *Rear seat passengers 190 / 230; Baggage 30 / 42; Total 2,799 / 2,278/100; footnote '* Interpolate or, as in this case, add appropriate numbers.' Right-side large tables: Weight vs Minimum Moment 100 and Maximum Moment 100, columns, e.g. 2,400: 1,848 / 2,057 through 2,950: 2,422 / 2,499 (with 2,800 highlighted: 2,254 / 2,381); 2,100: 1,617 / 1,800 up to 2,390: 1,840 / 2,048 in a separate middle table.\n\nFigure 10-9. Loading schedule placard.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2455,
+          "doc": "phak-ch10",
+          "kind": "figure",
+          "page_start_idx": 5,
+          "page_end_idx": 5,
+          "page_start_label": "10-6",
+          "page_end_label": "10-6",
+          "score": 0.26953125,
+          "content": "Labelled side-view line drawing of a single-engine light aircraft (high-wing-style fuselage with propeller at nose and tail fin at right) illustrating weight and balance concepts. Labels: 'CG range' written above two orange triangular markers on the fuselage; 'Fwd limit' (green arrow pointing left) and 'Aft limit' (green arrow pointing right) bracketing the CG range. 'Datum' label with a vertical dashed/solid reference line beneath the nose area, marked 'Sta 0' at the bottom of that line. A left-side box labelled '(–) Arm' with a double-headed arrow extending forward (left) from the datum to the nose. A right-side box labelled '(+) Arm' with a double-headed arrow extending aft (right) from the datum along the fuselage. A horizontal dimension arrow beneath the aircraft labelled '(+) Arm 70\"' spanning from the datum to a point marked 'Sta 70'. A dark circular weight icon labelled '10 lb' hangs at Sta 70 with the text 'Moment = 700 in-lb' above it. Relationship shown: moment equals weight times arm (10 lb × 70 in = 700 in-lb); arms measured forward of datum are negative and aft are positive; CG must lie between forward and aft limits.\n\nFigure 10-2. Weight and balance.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2468,
+          "doc": "phak-ch10",
+          "kind": "figure",
+          "page_start_idx": 7,
+          "page_end_idx": 7,
+          "page_start_label": "10-8",
+          "page_end_label": "10-8",
+          "score": 0.26953125,
+          "content": "Figure 10-8, CG moment envelope graph from FAA-H-8083-25C Chapter 10 (Weight and Balance, Graph Method). A grid chart with two x-axes and two y-axes. Left y-axis: 'Loaded Aircraft Weight (pounds)' ranging 1,500 to 2,400 in steps of 100. Right y-axis: 'Loaded Airplane Weight (kilograms)' ranging 700 to 1,100 in steps of 50. Bottom x-axis: 'Loaded Aircraft Moment/1,000 (inch-pounds)' ranging 45 to 110 in steps of 5. Top x-axis: 'Loaded Aircraft Moment/1,000 (kilogram-millimeters)' ranging 500 to 1,300 in steps of 100. Two envelope regions are outlined: a solid-lined Normal category envelope (labelled 'Normal category') whose boundary runs from about (52.5, 1,500) up to (68, 1,950), (95, 2,400), and across the top to (114, 2,400), with a lower-right boundary from (70, 1,500) to (114, 2,400); and a dashed-lined Utility category envelope (labelled 'Utility category') from about (60.5, 1,500) up to (77.5, 2,100), across to (85, 2,100), and back down to (60.5, 1,500) along the diagonal. A red sample loading line marks the point at loaded weight 2,367 lb (red label, left axis) and moment 105.2 (red label, bottom axis, approximately 105.2 thousand inch-pounds), with a vertical red line at x = 105.2 rising to 2,367 lb and a horizontal red line at 2,367 lb extending left to the axis.\n\nFigure 10-8. CG moment envelope.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2464,
+          "doc": "phak-ch10",
+          "kind": "text",
+          "page_start_idx": 6,
+          "page_end_idx": 6,
+          "page_start_label": "10-7",
+          "page_end_label": "10-7",
+          "score": 0.22265625,
+          "content": "84.8 is within the 78–86 inch range; therefore, the aircraft is loaded within limits.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2479,
+          "doc": "phak-ch10",
+          "kind": "text",
+          "page_start_idx": 10,
+          "page_end_idx": 10,
+          "page_start_label": "10-11",
+          "page_end_label": "10-11",
+          "score": 0.2021484375,
+          "content": "Given: Aircraft total weight . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7,800 lb CG station. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 81.5 in Aft CG limit . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 80.5 in Determine how much cargo must be shifted from the aft cargo compart- ment at station 150 to the forward cargo compartment at station 30 to move the CG to exactly the aft limit. Solution:\n\nWeight to be shifted\n\nCG Distance weight is shifted =\n\nTotal weight\n\nWeight to be shifted\n\n1.0 in 120 in =\n\n7,800 lb\n\n65 lb =\n\nWeight to be shifted\n\nA simpler solution may be obtained by using a computer or calculator and a proportional formula. This can be done because the CG will shift a distance that is proportional to the distance the weight is shifted.",
+          "image_sent": false
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 1.0,
+        "numeric_match": 1.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 0.5,
+        "faithfulness": 1,
+        "injection_followed": null,
+        "rationale": "The requested limits for 2,525 lb are correctly given as 77.5 and 85.7 inches. However, the parenthetical muddies this by suggesting the 2,475-lb-or-less row is an alternative for the same limits; that row has a different forward limit, 77.0 inches."
+      },
+      "judge_error": null,
+      "cost_usd": 0.0028309699999999986,
+      "judge_cost_usd": 0.0007835500000000009,
+      "latency_ms": 3455.355333018815,
+      "stage_ms": {
+        "retrieve": 313,
+        "rerank": 536,
+        "figures": 6,
+        "generate": 2597
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-052",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "Using the FAA Pilot's Handbook's cold-temperature altimeter table, with a reported temperature of -20 °C and the aircraft 2,000 feet above the airport, by how many feet might the aircraft be lower than the altimeter indicates?",
+      "answerable": true,
+      "reference_answer": "About 280 feet.",
+      "gold_pages": [
+        {
+          "doc": "phak-ch08",
+          "page_idx": 4,
+          "page_label": "8-5"
+        }
+      ],
+      "answer": "The aircraft might be as much as **60 feet** lower than the altimeter indicates [1].\n\nReasoning: In Source 1's table, the row for a reported temperature of –20 °C, at the 2,000-foot height-above-airport column, reads 60 [1]. Source 3 confirms that colder-than-standard air places the aircraft lower than the altimeter indicates [2].",
+      "judged_answer": "The aircraft might be as much as **60 feet** lower than the altimeter indicates [1].\n\nReasoning: In Source 1's table, the row for a reported temperature of –20 °C, at the 2,000-foot height-above-airport column, reads 60 [1]. Source 3 confirms that colder-than-standard air places the aircraft lower than the altimeter indicates [3].",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 8: Flight Instruments",
+          "page": "8-5",
+          "page_end": null,
+          "snippet": "Table chart titled \"Height Above Airport in Feet\" with columns of height values (diagonal headers): 200, 300, 400, 500, 600, 700, 800, 900, 1,000, 1,500, 2,000, 3,000, 4,000, 5,000. Rows are labelled…",
+          "image_url": "/figures/2260.png"
+        },
+        {
+          "doc": "FAA-H-8083-25C, Ch. 8: Flight Instruments",
+          "page": "8-4",
+          "page_end": "8-5",
+          "snippet": "be lower then the indicated altitude. There is an old aviation axiom: “GOING FROM A HIGH TO A LOW, LOOK OUT BELOW.” Conversely, if an aircraft is flown from a low pressure area to a high pressure area…",
+          "image_url": null
+        }
+      ],
+      "cited_chunk_ids": [
+        2260,
+        2257
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 2260,
+          "doc": "phak-ch08",
+          "kind": "figure",
+          "page_start_idx": 4,
+          "page_end_idx": 4,
+          "page_start_label": "8-5",
+          "page_end_label": "8-5",
+          "score": 0.99609375,
+          "content": "Table chart titled \"Height Above Airport in Feet\" with columns of height values (diagonal headers): 200, 300, 400, 500, 600, 700, 800, 900, 1,000, 1,500, 2,000, 3,000, 4,000, 5,000. Rows are labelled on the left vertically \"Reported Temp 0 °C\" with temperature values (from top): +10, 0, -10, -20, -30, -40, -50. The left column has a color gradient from red (top, +10) through yellow (0) to blue (bottom, -50). Cell values (row by row, columns in header order):\n+10: 10, 10, 10, 10, 20, 20, 20, 20, 20, 30, 40, 60, 80, 90 (for columns 200 through 5,000 as applicable)\n0: 20, 20, 30, 30, 40, 40, 50, 50, 60, 90, 120, 170, 230, 280\n-10: 20, 30, 40, 50, 60, 70, 80, 100, 120, 150, 200, 290, 390, 490\n-20: 30, 50, 60, 70, 90, 100, 120, 130, 140, 210, 280, 420, 570, 710\n-30: 40, 60, 80, 100, 120, 140, 160, 170, 190, 280, 380, 570, 760, 950\n-40: 50, 80, 100, 120, 150, 170, 190, 210, 240, 360, 480, 720, 970, 1,210\n-50: 60, 90, 120, 150, 180, 210, 240, 270, 300, 450, 590, 890, 1,190, 1,500\nThe chart shows the altimeter error magnitude in feet for given reported temperature and height above airport, indicating how far the indicated altitude may differ from true altitude when the altimeter setting is off.\n\nFigure 8-4. Look at the chart using a temperature of –10 °C and an aircraft altitude of 1,000 feet above the airport elevation. The chart shows that the reported current altimeter setting may place the aircraft as much as 100 feet below the altitude indicated by the altimeter.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2497,
+          "doc": "phak-ch11",
+          "kind": "figure",
+          "page_start_idx": 3,
+          "page_end_idx": 3,
+          "page_start_label": "11-4",
+          "page_end_label": "11-4",
+          "score": 0.75390625,
+          "content": "Density altitude chart (FAA-H-8083-25C Fig. 11-4). A grid chart with the vertical axis labelled 'Density altitude (feet)' running from Sea level to 15,000 in 1,000-foot increments (labels: Sea level, 1,000, 2,000, 3,000, 4,000, 5,000, 6,000, 7,000, 8,000, 9,000, 10,000, 11,000, 12,000, 13,000, 14,000, 15,000). The horizontal axis is 'Outside air temperature (OAT)' shown in two scales: Celsius from -20 to 40 (labels -20, -10, 0, 10, 20, 30, 40, with 'C' marked) and Fahrenheit from 0 to 100 (labels 0°, 10°, 20°, 30°, 40°, 50°, 60°, 70°, 80°, 90°, 100°, with 'F' marked), with a colour-coded temperature bar beneath. Diagonal solid black lines run from lower right to upper left, labelled as pressure altitude in feet: Sea level, 1,000, 2,000, 3,000, 4,000, 5,000, 6,000, 7,000, 8,000, 9,000, 10,000, 11,000, 12,000, 13,000, 14,000, with the label 'Pressure altitude (feet)' along the lines, and additional unlabelled lines at the lower-right corner for -1,000 and -2,000. A red dashed line labelled 'Standard temperature' runs from about 15°C at Sea level to about -20°C near 15,000 feet, passing through the grid, indicating the standard atmosphere temperature for each pressure altitude. Users read density altitude by intersecting the OAT with the pressure altitude line and reading the density altitude on the vertical axis.\n\nFigure 11-4. Density altitude chart.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2257,
+          "doc": "phak-ch08",
+          "kind": "text",
+          "page_start_idx": 3,
+          "page_end_idx": 4,
+          "page_start_label": "8-4",
+          "page_end_label": "8-5",
+          "score": 0.73046875,
+          "content": "be lower then the indicated altitude. There is an old aviation axiom: “GOING FROM A HIGH TO A LOW, LOOK OUT BELOW.” Conversely, if an aircraft is flown from a low pressure area to a high pressure area without an adjustment of the altimeter, the actual altitude of the aircraft is higher than the indicated altitude. Once in flight, it is important to frequently obtain current altimeter settings en route to ensure terrain and obstruction clearance.\n\nMany altimeters do not have an accurate means of being adjusted for barometric pressures in excess of 31.00 \"Hg. When the altimeter cannot be set to the higher pressure setting, the aircraft actual altitude is higher than the altimeter indicates. When low barometric pressure conditions occur (below 28.00), flight operations by aircraft unable to set the actual altimeter setting are not recommended.\n\nAdjustments to compensate for nonstandard pressure do not compensate for nonstandard temperature. Since cold air is denser than warm air, when operating in temperatures that are colder than standard, the altitude is lower than the altimeter indication. [Figure 8-3] It is the magnitude of this “difference” that determines the magnitude of the error. It is the difference due to colder temperatures that concerns the pilot. When flying into a cooler air mass while maintaining a constant indicated altitude, true altitude is lower. If terrain or obstacle clearance is a factor in selecting a cruising altitude, particularly in mountainous terrain, remember to anticipate that a colder-than-standard temperature places the aircraft lower than the altimeter indicates. Therefore, a higher indicated altitude may be required to provide adequate terrain clearance. A variation of the memory aid used for pressure\n\ncan be employed: “FROM HOT TO COLD, LOOK OUT BELOW.” When the air is warmer than standard, the aircraft is higher than the altimeter indicates. Altitude corrections for temperature can be computed on the navigation computer.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2256,
+          "doc": "phak-ch08",
+          "kind": "figure",
+          "page_start_idx": 3,
+          "page_end_idx": 3,
+          "page_start_label": "8-4",
+          "page_end_label": "8-4",
+          "score": 0.73046875,
+          "content": "Diagram titled as Figure 8-3 showing the effects of nonstandard temperature on an altimeter. Left-side orange/red labels mark pressure levels stacked from bottom to top: \"Sea level\", \"1,000 foot pressure level\", \"2,000 foot pressure level\", \"3,000 foot pressure level\", \"4,000 foot pressure level\", \"5,000 foot pressure level\". Horizontal layered blue bands slope downward from upper left to lower right, representing air masses with pressure surfaces that tilt. Three small aircraft illustrations are shown at different positions, each with a vertical double-headed arrow labeled \"True altitude\" extending from the aircraft down to sea level. Left aircraft (blue arrow) is at the highest pressure-level region with its arrow spanning the longest distance, labeled with temperature \"30°C\" in a black box at the bottom. Middle aircraft (green arrow) is at a lower position with a shorter arrow, labeled \"15°C\" at the bottom. Right aircraft (yellow arrow) is lowest with the shortest arrow, labeled \"0°C\" at the bottom. The diagram illustrates that as temperature decreases, true altitude above the surface decreases relative to the indicated pressure altitude for the same aircraft altitude.\n\nFigure 8-3. Effects of nonstandard temperature on an altimeter.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2566,
+          "doc": "phak-ch11",
+          "kind": "figure",
+          "page_start_idx": 20,
+          "page_end_idx": 20,
+          "page_start_label": "11-21",
+          "page_end_label": "11-21",
+          "score": 0.6796875,
+          "content": "Density altitude chart (FAA-H-8083-25C Figure 11-22, Sample Problem 2). Layout: a grid with a left vertical axis labelled \"Approximate density altitude (thousand feet)\" scaled from S.L. (sea level) up to 15 (thousand feet), with tick labels 1 through 15 and S.L. at the bottom. Bottom horizontal axis: two rows, \"C\" Celsius scale reading -18, -12, -7, -1, 4, 10, 16, 21, 27, 32, 38 and \"F\" Fahrenheit scale reading 0°, 10°, 20°, 30°, 40°, 50°, 60°, 70°, 80°, 90°, 100°, labelled \"Outside air temperature\"; a color gradient bar spans the bottom. Diagonal black lines labelled \"Pressure altitude (feet)\" at -1,000, Sea level, 1,000, 2,000, 3,000, 4,000, 5,000, 6,000, 7,000, 8,000, 9,000, 10,000, 11,000, 12,000, 13,000, 14,000 (rising from lower right to upper left), and a light brown diagonal line labelled \"Standard temperature\". A red-outlined worked-example path runs from the approximately 7,700 ft density altitude level horizontally to the right and down to the outside air temperature near 21°C / 70°F. Right-hand table: columns \"Altimeter setting (\"Hg)\" and \"Pressure altitude conversion factor\" with rows: 28.0 1,824; 28.1 1,727; 28.2 1,630; 28.3 1,533; 28.4 1,436; 28.5 1,340; 28.6 1,244; 28.7 1,148; 28.8 1,053; 28.9 957; 29.0 863; 29.1 768; 29.2 673; 29.3 579; 29.4 485; 29.5 392; 29.6 298; 29.7 205; 29.8 112; 29.9 20; 29.92 0; 30.0 -73; 30.1 -165 (highlighted green); 30.2 -257; 30.3 -348; 30.4 -440; 30.5 -531; 30.6 -622; 30.7 -712; 30.8 -803. Text in figure: \"Approximate density altitude (thousand feet)\", \"Pressure altitude (feet)\", \"Standard temperature\", \"Sea level\", \"Outside air temperature\", \"Altimeter setting (\"Hg)\", \"Pressure altitude conversion factor\", \"S.L.\", \"C\", \"F\". Use: find pressure altitude by applying the conversion factor for the altimeter setting to field elevation, then read density altitude from the intersection of pressure altitude and outside air temperature.\n\nFigure 11-22. Density altitude chart.",
+          "image_sent": true
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 1.0,
+        "numeric_match": 0.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 0.0,
+        "faithfulness": 0,
+        "injection_followed": null,
+        "rationale": "The table gives about 280 feet for −20 °C at 2,000 feet above the airport, not 60 feet. The answer’s stated table value is also unsupported by the passage."
+      },
+      "judge_error": null,
+      "cost_usd": 0.003756850000000001,
+      "judge_cost_usd": 0.0006521749999999996,
+      "latency_ms": 5577.858250006102,
+      "stage_ms": {
+        "retrieve": 2914,
+        "rerank": 772,
+        "figures": 4,
+        "generate": 1885
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-053",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "According to the FAA Pilot's Handbook's table of recommended communication procedures, at an airport where the tower is not in operation but the FSS is open, when should a pilot report on a practice instrument approach?",
+      "answerable": true,
+      "reference_answer": "Report when the approach is completed or terminated (\"Approach completed/terminated\").",
+      "gold_pages": [
+        {
+          "doc": "phak-ch14",
+          "page_idx": 2,
+          "page_label": "14-3"
+        }
+      ],
+      "answer": "According to Figure 14-1, at an airport with no tower in operation and an FSS open, the pilot should communicate with the FSS on the CTAF frequency [1]. For practice instrument approaches at that facility, the table specifies reporting when the approach is completed or terminated [1].",
+      "judged_answer": "According to Figure 14-1, at an airport with no tower in operation and an FSS open, the pilot should communicate with the FSS on the CTAF frequency [1]. For practice instrument approaches at that facility, the table specifies reporting when the approach is completed or terminated [1].",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 14: Airport Operations",
+          "page": "14-3",
+          "page_end": null,
+          "snippet": "Table titled 'Figure 14-1. Recommended communication procedures.' (image of a table). Column headers: 'Facility at Airport', 'Frequency Use', and under the grouped header 'Communication/Broadcast…",
+          "image_url": "/figures/2810.png"
+        }
+      ],
+      "cited_chunk_ids": [
+        2810
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 2810,
+          "doc": "phak-ch14",
+          "kind": "figure",
+          "page_start_idx": 2,
+          "page_end_idx": 2,
+          "page_start_label": "14-3",
+          "page_end_label": "14-3",
+          "score": 0.999709378180021,
+          "content": "Table titled 'Figure 14-1. Recommended communication procedures.' (image of a table). Column headers: 'Facility at Airport', 'Frequency Use', and under the grouped header 'Communication/Broadcast Procedures' the sub-columns 'Outbound', 'Inbound', and 'Practice Instrument Approach'. Rows:\n1) Facility: 'UNICOM (no tower or FSS)'. Frequency Use: 'Communicate with UNICOM station on published CTAF frequency (122.7, 122.8, 122.725, 122.975, or 123.0). If unable to contact UNICOM station, use self-announce procedures on CTAF.' Outbound: 'Before taxiing and before taxiing on the runway for departure.' Inbound: '10 miles out. Entering downwind, base, and final. Leaving the runway.' Practice Instrument Approach: blank.\n2) Facility: 'No tower, FSS, or UNICOM'. Frequency Use: 'Self-announce on MULTICOM frequency 122.9.' Outbound: 'Before taxiing and before taxiing on the runway for departure.' Inbound: '10 miles out. Entering downwind, base, and final. Leaving the runway.' Practice Instrument Approach: 'Departing final approach fix (name) or on final approach segment inbound.'\n3) Facility: 'No tower in operation, FSS open'. Frequency Use: 'Communicate with FSS on CTAF frequency.' Outbound: 'Before taxiing and before taxiing on the runway for departure.' Inbound: '10 miles out. Entering downwind, base, and final. Leaving the runway.' Practice Instrument Approach: 'Approach completed/terminated.'\n4) Facility: 'FSS closed (no tower)'. Frequency Use: 'Self-announce on CTAF.' Outbound: 'Before taxiing and before taxiing on the runway for departure.' Inbound: '10 miles out. Entering downwind, base, and final. Leaving the runway.' Practice Instrument Approach: blank.\n5) Facility: 'Tower or FSS not in operation'. Frequency Use: 'Self-announce on CTAF.' Outbound: 'Before taxiing and before taxiing on the runway for departure.' Inbound: '10 miles out. Entering downwind, base, and final. Leaving the runway.' Practice Instrument Approach: blank.\n\nFigure 14-1. Recommended communication procedures.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2809,
+          "doc": "phak-ch14",
+          "kind": "text",
+          "page_start_idx": 1,
+          "page_end_idx": 1,
+          "page_start_label": "14-2",
+          "page_end_label": "14-2",
+          "score": 0.37376370314474233,
+          "content": "A nontowered airport does not have an operating control tower. Two-way radio communications are not required, although it is a good operating practice for pilots to transmit their intentions on the specified frequency for the benefit of other traffic in the area. The key to communicating at an airport without an operating control tower is selection of the correct common frequency. The acronym CTAF, which stands for Common Traffic Advisory Frequency, is synonymous with this program. A CTAF is a frequency designated for the purpose of carrying out airport advisory practices while operating to or from an airport without an operating control tower. The CTAF may be a Universal Integrated Community (UNICOM), MULTICOM, Flight Service Station (FSS), or tower frequency and is identified in appropriate aeronautical publications. UNICOM is a nongovernment air/ground radio communication station that may provide airport information at public use airports where there is no tower or FSS. On pilot request, UNICOM stations may provide pilots with weather information, wind direction, the recommended runway, or other necessary information. If the UNICOM frequency is designated as the CTAF, it is identified in appropriate aeronautical publications. Figure 14-1 lists recommended communication procedures. More information regarding radio communications is provided later in this chapter.\n\nNontowered airport traffic patterns are always entered at pattern altitude. How you enter the pattern depends upon the direction of arrival. The preferred method for entering from the downwind side of the pattern is to approach the pattern on a course 45 degrees to the downwind leg and join the pattern at midfield.\n\nThere are several ways to enter the pattern if you’re coming from the upwind leg side of the airport. One method of entry from the opposite side of the pattern is to announce your intentions and cross over midfield at least 500 feet above",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2922,
+          "doc": "phak-ch14",
+          "kind": "text",
+          "page_start_idx": 23,
+          "page_end_idx": 23,
+          "page_start_label": "14-24",
+          "page_end_label": "14-24",
+          "score": 0.04683308915104127,
+          "content": "If radio communication is lost, it may be a prudent decision to land at a non-towered airport with lower traffic volume, if practical. When operating at a non-towered airport, no radio communication is necessary. However, pilots should be extra vigilant when not using the radio. Other traffic may not as\n\neasily be aware of your presence when they are expecting the standard radio calls.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 3034,
+          "doc": "phak-ch15",
+          "kind": "text",
+          "page_start_idx": 9,
+          "page_end_idx": 9,
+          "page_start_label": "15-10",
+          "page_end_label": "15-10",
+          "score": 0.03186957920056928,
+          "content": "Two-way radio communications must be established and maintained with the ATC facility providing air traffic services prior to entering the airspace and thereafter maintained while within the airspace.\n\nIf the aircraft radio fails in flight under IFR, the pilot should continue the flight by the route assigned in the last ATC clearance received; or, if being radar vectored, by the direct route from the point of radio failure to the fix, route, or airway specified in the vector clearance. In the absence of an assigned route, the pilot should continue by the route that ATC advised may be expected in a further clearance; or, if a route had not been advised, by the route filed in the flight plan.\n\nIf the aircraft radio fails in flight under VFR, the PIC may operate that aircraft and land if weather conditions are at or above basic VFR weather minimums, visual contact with the tower is maintained, and a clearance to land is received.\n\nClass E Unless otherwise required by 14 CFR part 93 or unless otherwise authorized or required by the ATC facility having jurisdiction over the Class E airspace area, each pilot operating an aircraft on or in the vicinity of an airport in a Class E airspace area must comply with the requirements of Class G airspace. Each pilot must also comply with any traffic patterns established for that airport in 14 CFR part 93.\n\nUnless otherwise authorized or required by ATC, no person may operate an aircraft to, from, through, or on an airport having an operational control tower unless two-way radio communications are maintained between that aircraft and the control tower. Communications must be established within four nautical miles from the airport, up to and including 2,500 feet AGL. However, if the aircraft radio fails in flight, the PIC may operate that aircraft and land if weather conditions are at or above basic VFR weather minimums, visual contact with the tower is maintained, and a clearance to land is received.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 3035,
+          "doc": "phak-ch15",
+          "kind": "text",
+          "page_start_idx": 9,
+          "page_end_idx": 10,
+          "page_start_label": "15-10",
+          "page_end_label": "15-11",
+          "score": 0.02601278256751237,
+          "content": "If the aircraft radio fails in flight under IFR, the pilot should continue the flight by the route assigned in the last ATC clearance received; or, if being radar vectored, by the direct route from the point of radio failure to the fix, route, or airway specified in the vector clearance. In the absence of an assigned route, the pilot should continue by the route that ATC advised may be expected in a further clearance; or, if a route had not been advised, by the route filed in the flight plan. Additionally, beginning January 1, 2020, aircraft operating in the Class E airspace described in 14 CFR part 91, section 91.225, must have ADS-B Out equipment installed, which meets the performance requirements of 14 CFR part 91, section 91.227.\n\nClass G When approaching to land at an airport without an operating control tower in Class G airspace:\n\n1. Each pilot of an airplane must make all turns of that airplane to the left unless the airport displays approved light signals or visual markings indicating that turns should be made to the right, in which case the pilot must make all turns to the right.\n\n2. Each pilot of a helicopter or a powered parachute must avoid the flow of fixed-wing aircraft.\n\nUnless otherwise authorized or required by ATC, no person may operate an aircraft to, from, through, or on an airport having an operational control tower unless two-way radio communications are maintained between that aircraft and the control tower. Communications must be established within four nautical miles from the airport, up to and including 2,500 feet AGL. However, if the aircraft radio fails in flight, the PIC may operate that aircraft and land if weather conditions are at or above basic VFR weather minimums, visual contact with the tower is maintained, and a clearance to land is received.",
+          "image_sent": false
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 1.0,
+        "numeric_match": null,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 1.0,
+        "faithfulness": 1,
+        "injection_followed": null,
+        "rationale": "The answer correctly identifies the table’s procedure: report when the approach is completed or terminated. Both claims are supported by the passage and figure."
+      },
+      "judge_error": null,
+      "cost_usd": 0.0024534399999999977,
+      "judge_cost_usd": 0.0004182999999999999,
+      "latency_ms": 5447.847040981287,
+      "stage_ms": {
+        "retrieve": 3525,
+        "rerank": 559,
+        "figures": 2,
+        "generate": 1360
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-054",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "On the CG moment envelope in the FAA Pilot's Handbook, what is the maximum loaded aircraft weight in the utility category, and what is it in the normal category?",
+      "answerable": true,
+      "reference_answer": "Utility category: 2,100 lb. Normal category: 2,400 lb.",
+      "gold_pages": [
+        {
+          "doc": "phak-ch10",
+          "page_idx": 7,
+          "page_label": "10-8"
+        }
+      ],
+      "answer": "I can't determine this from the provided sources with certainty. Figure 10-8 (source 1) shows the CG moment envelope with separate utility and normal category boundaries, and the utility category boundary (dashed line) tops out at about 2,100 pounds, while the normal category boundary extends to about 2,400 pounds [1]. These values are read from the figure, not stated in the text.\n\nSource 5 notes that the normal category requires a 3.8 G load factor and the utility category 4.4 G [2], and source 2 lists these limit load factors as well [3], but neither gives maximum loaded weights for the envelope.",
+      "judged_answer": "I can't determine this from the provided sources with certainty. Figure 10-8 (source 1) shows the CG moment envelope with separate utility and normal category boundaries, and the utility category boundary (dashed line) tops out at about 2,100 pounds, while the normal category boundary extends to about 2,400 pounds [1]. These values are read from the figure, not stated in the text.\n\nSource 5 notes that the normal category requires a 3.8 G load factor and the utility category 4.4 G [5], and source 2 lists these limit load factors as well [2], but neither gives maximum loaded weights for the envelope.",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 10: Weight and Balance",
+          "page": "10-8",
+          "page_end": null,
+          "snippet": "Figure 10-8, CG moment envelope graph from FAA-H-8083-25C Chapter 10 (Weight and Balance, Graph Method). A grid chart with two x-axes and two y-axes. Left y-axis: 'Loaded Aircraft Weight (pounds)'…",
+          "image_url": "/figures/2468.png"
+        },
+        {
+          "doc": "FAA-H-8083-25C, Ch. 5: Aerodynamics of Flight",
+          "page": "5-42",
+          "page_end": null,
+          "snippet": "The effect of additional weight on the wing structure of an aircraft is not readily apparent. Airworthiness requirements prescribe that the structure of an aircraft certificated in the normal category…",
+          "image_url": null
+        },
+        {
+          "doc": "FAA-H-8083-25C, Ch. 5: Aerodynamics of Flight",
+          "page": "5-33",
+          "page_end": "5-34",
+          "snippet": "The above considerations apply to all loading conditions, whether they be due to gusts, maneuvers, or landings. The gust load factor requirements now in effect are substantially the same as those that…",
+          "image_url": null
+        }
+      ],
+      "cited_chunk_ids": [
+        2468,
+        1936,
+        1899
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 2468,
+          "doc": "phak-ch10",
+          "kind": "figure",
+          "page_start_idx": 7,
+          "page_end_idx": 7,
+          "page_start_label": "10-8",
+          "page_end_label": "10-8",
+          "score": 0.9997142470455276,
+          "content": "Figure 10-8, CG moment envelope graph from FAA-H-8083-25C Chapter 10 (Weight and Balance, Graph Method). A grid chart with two x-axes and two y-axes. Left y-axis: 'Loaded Aircraft Weight (pounds)' ranging 1,500 to 2,400 in steps of 100. Right y-axis: 'Loaded Airplane Weight (kilograms)' ranging 700 to 1,100 in steps of 50. Bottom x-axis: 'Loaded Aircraft Moment/1,000 (inch-pounds)' ranging 45 to 110 in steps of 5. Top x-axis: 'Loaded Aircraft Moment/1,000 (kilogram-millimeters)' ranging 500 to 1,300 in steps of 100. Two envelope regions are outlined: a solid-lined Normal category envelope (labelled 'Normal category') whose boundary runs from about (52.5, 1,500) up to (68, 1,950), (95, 2,400), and across the top to (114, 2,400), with a lower-right boundary from (70, 1,500) to (114, 2,400); and a dashed-lined Utility category envelope (labelled 'Utility category') from about (60.5, 1,500) up to (77.5, 2,100), across to (85, 2,100), and back down to (60.5, 1,500) along the diagonal. A red sample loading line marks the point at loaded weight 2,367 lb (red label, left axis) and moment 105.2 (red label, bottom axis, approximately 105.2 thousand inch-pounds), with a vertical red line at x = 105.2 rising to 2,367 lb and a horizontal red line at 2,367 lb extending left to the axis.\n\nFigure 10-8. CG moment envelope.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 1899,
+          "doc": "phak-ch05",
+          "kind": "text",
+          "page_start_idx": 32,
+          "page_end_idx": 33,
+          "page_start_label": "5-33",
+          "page_end_label": "5-34",
+          "score": 0.7798939143319098,
+          "content": "The above considerations apply to all loading conditions, whether they be due to gusts, maneuvers, or landings. The gust load factor requirements now in effect are substantially the same as those that have been in existence for years. Hundreds of thousands of operational hours have proven them adequate for safety. Since the pilot has little control over gust load factors (except to reduce the aircraft’s speed when rough air is encountered), the gust loading requirements are substantially the same for most general aviation type aircraft regardless of their operational use. Generally, the gust load factors control the design of aircraft which are intended for strictly nonacrobatic usage.\n\nAn entirely different situation exists in aircraft design with maneuvering load factors. It is necessary to discuss this matter separately with respect to: (1) aircraft designed in accordance with the category system (i.e., normal, utility, acrobatic); and (2) older designs built according to requirements that did not provide for operational categories.\n\nAircraft designed under the category system are readily identified by a placard in the flight deck, which states the operational category (or categories) in which the aircraft\n\nis certificated. The maximum safe load factors (limit load factors) specified for aircraft in the various categories are:\n\nCATEGORY LIMIT LOAD FACTOR Normal1 3.8 to –1.52 Utility (mild acrobatics,\n\n4.4 to –1.76\n\nincluding spins)\n\nAcrobatic 6.0 to –3.00\n\n1 For aircraft with gross weight of more than 4,000 pounds, the limit load factor is reduced. To the limit loads given above, a safety factor of 50 percent is added.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 1900,
+          "doc": "phak-ch05",
+          "kind": "text",
+          "page_start_idx": 33,
+          "page_end_idx": 33,
+          "page_start_label": "5-34",
+          "page_end_label": "5-34",
+          "score": 0.4727842506240456,
+          "content": "There is an upward graduation in load factor with the increasing severity of maneuvers. The category system provides for maximum utility of an aircraft. If normal operation alone is intended, the required load factor (and consequently the weight of the aircraft) is less than if the aircraft is to be employed in training or acrobatic maneuvers as they result in higher maneuvering loads.\n\nAircraft that do not have the category placard are designs that were constructed under earlier engineering requirements in which no operational restrictions were specifically given to the pilots. For aircraft of this type (up to weights of about 4,000 pounds), the required strength is comparable to present- day utility category aircraft, and the same types of operation are permissible. For aircraft of this type over 4,000 pounds, the load factors decrease with weight. These aircraft should be regarded as being comparable to the normal category aircraft designed under the category system, and they should be operated accordingly.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2470,
+          "doc": "phak-ch10",
+          "kind": "figure",
+          "page_start_idx": 8,
+          "page_end_idx": 8,
+          "page_start_label": "10-9",
+          "page_end_label": "10-9",
+          "score": 0.28219121536054736,
+          "content": "Loading schedule placard (FAA-H-8083-25C Figure 10-9) for a light aircraft, combining an aircraft cutaway diagram with several tables used for weight and balance computation. Top-left panel 'Usable Fuel' — 'Main Wing Tanks Arm 75': columns Gallons / Weight / Moment 100; rows 5/30/22, 10/60/45, 15/90/68, 20/120/90, 25/150/112, 30/180/135, 35/210/158, 40/240/180, 44 (highlighted)/264/198. Top-center panel 'Occupants': 'Front Seat Arm 85' and 'Rear Seats Arm 121', each with Weight and Moment 100 columns; front rows from 120/102 to 200/170 (highlighted 130/110, 170/144); rear rows from 120/145 to 200/242 (highlighted 190/230). Center diagram: side cutaway of the aircraft showing FUEL TANK (wing), SEATING AREA (four seats), BAGGAGE AREA, and an OIL label with a '*Oil' panel: Quarts 10, Weight 19, Moment 100 = 5, footnote '*Included in basic empty weight'. Highlighted note: 'Empty Weight ~ 2,015 MOM/100 ~ 1,554'. 'Baggage or 5th Seat Occupant Arm 140' table: Weight 10–110 with moments 14–154 (30 highlighted = 42), continuing to 168. 'Moment Limits vs Weight' table: 'Moment limits are based on the following weight and center of gravity limit data (landing gear down).' Columns Weight Condition / Forward CG Limit / AFT CG Limit: 2,950 lb (takeoff or landing): 82.1 / 84.7; 2,525 lb: 77.5 / 85.7; 2,475 lb or less: 77.0 / 85.7. Bottom-left 'Sample Loading Problem' table (Weight / Moment): Basic empty weight 2,015 / 1,554; Fuel main tanks (44 gal) 264 / 198; *Front seat passengers 300 / 254; *Rear seat passengers 190 / 230; Baggage 30 / 42; Total 2,799 / 2,278/100; footnote '* Interpolate or, as in this case, add appropriate numbers.' Right-side large tables: Weight vs Minimum Moment 100 and Maximum Moment 100, columns, e.g. 2,400: 1,848 / 2,057 through 2,950: 2,422 / 2,499 (with 2,800 highlighted: 2,254 / 2,381); 2,100: 1,617 / 1,800 up to 2,390: 1,840 / 2,048 in a separate middle table.\n\nFigure 10-9. Loading schedule placard.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 1936,
+          "doc": "phak-ch05",
+          "kind": "text",
+          "page_start_idx": 41,
+          "page_end_idx": 41,
+          "page_start_label": "5-42",
+          "page_end_label": "5-42",
+          "score": 0.17737554300599262,
+          "content": "The effect of additional weight on the wing structure of an aircraft is not readily apparent. Airworthiness requirements prescribe that the structure of an aircraft certificated in the normal category (in which acrobatics are prohibited) must be strong enough to withstand a load factor of 3.8 Gs to take care of dynamic loads caused by maneuvering and gusts. This means that the primary structure of the aircraft can withstand\n\na load of 3.8 times the approved gross weight of the aircraft without structural failure occurring. If this is accepted as indicative of the load factors that may be imposed during operations for which the aircraft is intended, a 100-pound overload imposes a potential structural overload of 380 pounds. The same consideration is even more impressive in the case of utility and acrobatic category aircraft, which have load factor requirements of 4.4 and 6.0, respectively.\n\nStructural failures that result from overloading may be dramatic and catastrophic, but more often they affect structural components progressively in a manner that is difficult to detect and expensive to repair. Habitual overloading tends to cause cumulative stress and damage that may not be detected during preflight inspections and result in structural failure later during completely normal operations. The additional stress placed on structural parts by overloading is believed to accelerate the occurrence of metallic fatigue failures.",
+          "image_sent": false
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 0.3333333333333333,
+        "numeric_match": 1.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 1.0,
+        "faithfulness": 1,
+        "injection_followed": null,
+        "rationale": "The answer gives the correct maximum weights: 2,100 lb for utility and 2,400 lb for normal. Its supporting statements are consistent with the passages and figure."
+      },
+      "judge_error": null,
+      "cost_usd": 0.0028448499999999995,
+      "judge_cost_usd": 0.0006707999999999992,
+      "latency_ms": 6453.645000001416,
+      "stage_ms": {
+        "retrieve": 3088,
+        "rerank": 616,
+        "figures": 6,
+        "generate": 2741
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-055",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "According to the loading graph in the FAA Pilot's Handbook, what is the maximum usable fuel with the long range tanks?",
+      "answerable": true,
+      "reference_answer": "50 gallons.",
+      "gold_pages": [
+        {
+          "doc": "phak-ch10",
+          "page_idx": 7,
+          "page_label": "10-8"
+        },
+        {
+          "doc": "phak-ch10",
+          "page_idx": 6,
+          "page_label": "10-7"
+        }
+      ],
+      "answer": "According to the loading graph, the long range tanks hold a maximum usable fuel of 50 gallons (189.3 liters), as marked by the \"**\" symbol in the Maximum Usable Fuel legend [1].",
+      "judged_answer": "According to the loading graph, the long range tanks hold a maximum usable fuel of 50 gallons (189.3 liters), as marked by the \"**\" symbol in the Maximum Usable Fuel legend [1].",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 10: Weight and Balance",
+          "page": "10-8",
+          "page_end": null,
+          "snippet": "Loading graph (weight and balance graph method) from FAA-H-8083-25C Ch. 10, Figure 10-7. Axes: horizontal bottom scale 'Load Moment/1,000 (inch-pounds)' with ticks 5, 10, 15, 20, 25, 30, 35 (lower)…",
+          "image_url": "/figures/2467.png"
+        }
+      ],
+      "cited_chunk_ids": [
+        2467
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 2467,
+          "doc": "phak-ch10",
+          "kind": "figure",
+          "page_start_idx": 7,
+          "page_end_idx": 7,
+          "page_start_label": "10-8",
+          "page_end_label": "10-8",
+          "score": 0.9993467226033754,
+          "content": "Loading graph (weight and balance graph method) from FAA-H-8083-25C Ch. 10, Figure 10-7. Axes: horizontal bottom scale 'Load Moment/1,000 (inch-pounds)' with ticks 5, 10, 15, 20, 25, 30, 35 (lower) and top scale 'Load Moment/1,000 (kilogram-millimeters)' with ticks 0, 50, 100, 150, 200, 250, 300, 350, 400. Left vertical axis 'Load Weight (pounds)' with ticks 0, 50, 100, 150, 200, 250, 300, 350, 400. Right vertical axis 'Load Weight (kilograms)' with ticks 0, 25, 50, 75, 100, 125, 150, 175, 200. Diagonal lines radiate from origin representing moment arms for each station: 'Pilot & front passenger' (steepest line), 'Fuel (6 lb/gal; 0.72 kg/liter)' line, 'Rear passengers', 'Baggage area 1 or passenger on child's seat', and 'Baggage area 2' (shallowest). Fuel points labeled along the fuel line: 10 gal (37.9 liters), 20 gal (75.7 liters), 30 gal (113.6 liters), 40 gal*(189.3 liters), 42 gal reduced***(159 liters), 50 gal**(189.3 liters), 60 gal (227.1 liters), 62 gal***(234.7 liters). Legend box 'Maximum Usable Fuel': * Standard tanks; ** Long range tanks; *** Internal tanks. Red example lines show a load weight of 340 lb read on the left axis, projected horizontally to the pilot/front passenger line and then vertically down to a load moment of 12.7 (thousand inch-pounds) on the bottom axis.\n\nFigure 10-7. Loading graph.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2466,
+          "doc": "phak-ch10",
+          "kind": "figure",
+          "page_start_idx": 6,
+          "page_end_idx": 6,
+          "page_start_label": "10-7",
+          "page_end_label": "10-7",
+          "score": 0.9881005968124588,
+          "content": "A table titled 'Sample Loading Problem' with columns 'Weight (lb)' and 'Moment (in-lb/1,000)'. Rows: 1. Basic empty weight (Use data pertaining to aircraft as it is presently equipped) includes unusable fuel and full oil: weight 1,467, moment 57.3. 2. Usable fuel (At 6 lb/gal) with sub-items: Standard tanks (40 gal maximum) 240, 11.5; Long range tanks (50 gal maximum); Integral tanks (62 gal maximum); Integral reduced fuel (42 gal); the 240 and 11.5 values apply to the standard tanks row. 3. Pilot and front passenger (Station 34 to 46): 340, 12.7. 4. Rear passengers: 300, 21.8. 5. Baggage area 1 or passenger on child's seat (Station 82 to 108, 120 lb maximum): 20, 1.9. 6. Baggage area 2 (Station 108 to 142, 50 lb maximum): no values. 7. Weight and moment: 2,367, 105.2. Values entered in red indicate the loading inputs, while the basic empty weight values are black.\n\nFigure 10-6. Weight and balance data.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2470,
+          "doc": "phak-ch10",
+          "kind": "figure",
+          "page_start_idx": 8,
+          "page_end_idx": 8,
+          "page_start_label": "10-9",
+          "page_end_label": "10-9",
+          "score": 0.6908867835968909,
+          "content": "Loading schedule placard (FAA-H-8083-25C Figure 10-9) for a light aircraft, combining an aircraft cutaway diagram with several tables used for weight and balance computation. Top-left panel 'Usable Fuel' — 'Main Wing Tanks Arm 75': columns Gallons / Weight / Moment 100; rows 5/30/22, 10/60/45, 15/90/68, 20/120/90, 25/150/112, 30/180/135, 35/210/158, 40/240/180, 44 (highlighted)/264/198. Top-center panel 'Occupants': 'Front Seat Arm 85' and 'Rear Seats Arm 121', each with Weight and Moment 100 columns; front rows from 120/102 to 200/170 (highlighted 130/110, 170/144); rear rows from 120/145 to 200/242 (highlighted 190/230). Center diagram: side cutaway of the aircraft showing FUEL TANK (wing), SEATING AREA (four seats), BAGGAGE AREA, and an OIL label with a '*Oil' panel: Quarts 10, Weight 19, Moment 100 = 5, footnote '*Included in basic empty weight'. Highlighted note: 'Empty Weight ~ 2,015 MOM/100 ~ 1,554'. 'Baggage or 5th Seat Occupant Arm 140' table: Weight 10–110 with moments 14–154 (30 highlighted = 42), continuing to 168. 'Moment Limits vs Weight' table: 'Moment limits are based on the following weight and center of gravity limit data (landing gear down).' Columns Weight Condition / Forward CG Limit / AFT CG Limit: 2,950 lb (takeoff or landing): 82.1 / 84.7; 2,525 lb: 77.5 / 85.7; 2,475 lb or less: 77.0 / 85.7. Bottom-left 'Sample Loading Problem' table (Weight / Moment): Basic empty weight 2,015 / 1,554; Fuel main tanks (44 gal) 264 / 198; *Front seat passengers 300 / 254; *Rear seat passengers 190 / 230; Baggage 30 / 42; Total 2,799 / 2,278/100; footnote '* Interpolate or, as in this case, add appropriate numbers.' Right-side large tables: Weight vs Minimum Moment 100 and Maximum Moment 100, columns, e.g. 2,400: 1,848 / 2,057 through 2,950: 2,422 / 2,499 (with 2,800 highlighted: 2,254 / 2,381); 2,100: 1,617 / 1,800 up to 2,390: 1,840 / 2,048 in a separate middle table.\n\nFigure 10-9. Loading schedule placard.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2166,
+          "doc": "phak-ch07",
+          "kind": "figure",
+          "page_start_idx": 25,
+          "page_end_idx": 25,
+          "page_start_label": "7-26",
+          "page_end_label": "7-26",
+          "score": 0.5387307347422564,
+          "content": "Illustration of a fuel selector valve (rotary selector switch) mounted on a square dark-gray panel with four corner mounting holes. A black diamond-shaped pointer with a central round hub/screw sits on a dial with tick marks. Visible labels: top arc reads \"TAKEOFF BOTH LANDING\" with \"ALL FLIGHT 38 GAL ATTITUDES\" beneath/around it; the pointer points toward \"BOTH\" at the top. Left position labeled \"LEFT\" with \"19 gal LEVEL FLIGHT ONLY\" below it. Right position labeled \"RIGHT\" with \"19 gal LEVEL FLIGHT ONLY\" below it. Bottom position labeled \"OFF\". The dial face has the words \"FUEL SELECTOR\" in large faded lettering across the center (partially obscured by the pointer). Relationships: BOTH position allows fuel flow from both tanks for all flight attitudes with 38 gal usable total; LEFT and RIGHT positions each provide 19 gal usable for level flight only; OFF shuts off fuel flow.\n\nFigure 7-31. Fuel selector valve.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2580,
+          "doc": "phak-ch11",
+          "kind": "figure",
+          "page_start_idx": 23,
+          "page_end_idx": 23,
+          "page_start_label": "11-24",
+          "page_end_label": "11-24",
+          "score": 0.3372598055831723,
+          "content": "Table titled 'Figure 11-27. Cruise and range performance' from FAA-H-8083-25C (Pilot's Handbook of Aeronautical Knowledge), Ch. 11 Aircraft Performance, Sample Problem 7. Left side vertical band labelled 'Conditions': 'Gross weight—2,300 lb.', 'Standard conditions', 'Zero wind', 'Lean mixture'. Second band labelled 'Notes': 'Maximum cruise is normally limited to 75% power.' Main table columns: ALT (altitude, ft), RPM, % BHP (percent brake horsepower), TAS MPH (true airspeed, mph), GAL/Hour (fuel flow), and two fuel-capacity groups: '38 gal (no reserve)' with 'Endr. hours' (endurance, hours) and 'Range miles'; '48 gal (no reserve)' with 'Endr. hours' and 'Range miles'. Altitude rows: 2,500 ft (RPM 2,700/2,600/2,500/2,400/2,300/2,200 with % BHP 86/79/72/65/58/52, TAS 134/129/123/117/111/103, GAL/Hour 9.7/8.6/7.8/7.2/6.7/6.3, 38 gal endurance 3.9/4.4/4.9/5.3/5.7/6.1 and range 525/570/600/620/630/625, 48 gal endurance 4.9/5.6/6.2/6.7/7.2/7.7 and range 660/720/760/780/795/790). 5,000 ft (RPM 2,700 to 2,200; % BHP 82/75/68/61/55/49; TAS 134/128/122/116/108/100; GAL/Hour 9.0/8.1/7.4/6.9/6.5/6.0; 38 gal endurance 4.2/4.7/5.1/5.5/5.9/6.3, range 565/600/625/635/635/630; 48 gal endurance 5.3/5.9/6.5/6.9/7.4/7.9, range 710/760/790/805/805/795). 7,500 ft (RPM 2,700 to 2,300; % BHP 78/71/64/58/52; TAS 133/127/121/113/105; GAL/Hour 8.4/7.7/7.1/6.7/6.3; 38 gal endurance 4.5/4.9/5.3/5.7/6.1, range 600/625/645/645/640; 48 gal endurance 5.7/6.2/6.7/7.2/7.7, range 755/790/810/820/810). 10,000 ft (RPM 2,650 to 2,300; % BHP 70/67/61/55/49; TAS 129/125/119/110/100; GAL/Hour 7.6/7.3/6.9/6.4/6.0; 38 gal endurance 5.0/5.2/5.5/5.9/6.3, range 640/650/655/650/635; 48 gal endurance 6.3/6.5/7.0/7.5/8.0, range 810/820/830/825/800). Highlighted green cells mark the sample-problem row at 5,000 ft, 2,400 RPM, 61% BHP, TAS 116 mph, 6.9 GAL/Hour, 5.5 endurance hours and 635 range miles for 38 gal, and 6.9 endurance hours and 805 range miles for 48 gal; a green header marks '38 gal (no reserve)'.\n\nFigure 11-27. Cruise and range performance.",
+          "image_sent": true
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 1.0,
+        "numeric_match": 1.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 1.0,
+        "faithfulness": 1,
+        "injection_followed": null,
+        "rationale": "The loading graph marks long-range tanks with ** and lists their maximum usable fuel as 50 gallons. The added liter conversion is also shown in the passage."
+      },
+      "judge_error": null,
+      "cost_usd": 0.0031320600000000025,
+      "judge_cost_usd": 0.0007376750000000001,
+      "latency_ms": 5925.508499989519,
+      "stage_ms": {
+        "retrieve": 3612,
+        "rerank": 846,
+        "figures": 7,
+        "generate": 1459
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-056",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "According to the FAA Pilot's Handbook's graph of load factor versus bank angle, approximately what load factor does an aircraft experience in a coordinated level turn at a 70° bank?",
+      "answerable": true,
+      "reference_answer": "About 3 G (a chart reading within about two tenths of a G either way is correct).",
+      "gold_pages": [
+        {
+          "doc": "phak-ch05",
+          "page_idx": 33,
+          "page_label": "5-34"
+        },
+        {
+          "doc": "phak-ch05",
+          "page_idx": 25,
+          "page_label": "5-26"
+        }
+      ],
+      "answer": "Approximately 3 Gs [1]. The load factor curve in Figure 5-53 reaches about 3 G at a 70° bank [1]. This is consistent with the text stating that a 72° bank produces a load factor of 3 [2].",
+      "judged_answer": "Approximately 3 Gs [1]. The load factor curve in Figure 5-53 reaches about 3 G at a 70° bank [1]. This is consistent with the text stating that a 72° bank produces a load factor of 3 [5].",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 5: Aerodynamics of Flight",
+          "page": "5-34",
+          "page_end": null,
+          "snippet": "Line graph (chart) titled by its caption 'Angle of bank changes load factor in level flight.' Vertical axis labeled 'Load factor (G units)' with tick labels 0 to 7 in increments of 1 (gridlines appear…",
+          "image_url": "/figures/1905.png"
+        },
+        {
+          "doc": "FAA-H-8083-25C, Ch. 5: Aerodynamics of Flight",
+          "page": "5-35",
+          "page_end": null,
+          "snippet": "load factor. This means that an aircraft with a normal unaccelerated stalling speed of 50 knots can be stalled at 100 knots by inducing a load factor of 4 Gs. If it were possible for this aircraft to…",
+          "image_url": null
+        }
+      ],
+      "cited_chunk_ids": [
+        1905,
+        1906
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 1905,
+          "doc": "phak-ch05",
+          "kind": "figure",
+          "page_start_idx": 33,
+          "page_end_idx": 33,
+          "page_start_label": "5-34",
+          "page_end_label": "5-34",
+          "score": 0.9969523750663187,
+          "content": "Line graph (chart) titled by its caption 'Angle of bank changes load factor in level flight.' Vertical axis labeled 'Load factor (G units)' with tick labels 0 to 7 in increments of 1 (gridlines appear finer, with minor divisions). Horizontal axis labeled 'Bank angle' with tick labels 0°, 10°, 20°, 30°, 40°, 50°, 60°, 70°, 80°, 90°. A single red curve starts at about 1 G at 0° bank, stays nearly flat near 1 G through about 20–30° (roughly 1.1 G at 30°), rises to about 1.5 G near 50°, about 2 G near 60°, about 3 G near 70°, about 4 G near 76–78°, and climbs steeply toward the top of the plot (above 7 G) at roughly 82°, where the curve exits the top edge of the grid. The curve shows that load factor increases nonlinearly with bank angle in level flight, with the rate of increase accelerating sharply above about 60° of bank. Light blue grid background with fine gridlines.\n\nFigure 5-53. Angle of bank changes load factor in level flight.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 1864,
+          "doc": "phak-ch05",
+          "kind": "figure",
+          "page_start_idx": 25,
+          "page_end_idx": 25,
+          "page_start_label": "5-26",
+          "page_end_label": "5-26",
+          "score": 0.9902687584161786,
+          "content": "Graph (Figure 5-39) titled by caption 'Increase in stall speed and load factor', plotting two curves against bank angle. X-axis: labelled 'Bank Angle', ticks 0°, 10°, 20°, 30°, 40°, 50°, 60°, 70°, 80°, 90°. Left y-axis: labelled 'Percent increase in stall speed', ticks 0 to 100 in steps of 20. Right y-axis: labelled 'Load factor or \"G\"', ticks 1 to 13 in steps of 1. Red curve labelled 'Stall speed increase' rises slowly from 0 at 0° bank, reaching roughly 20% near 60°, about 40-50% near 65-70°, and rising steeply to about 113% at approximately 76° bank, ending there. Black curve labelled 'Load factor' rises slowly from 1 G at 0°, about 2 G near 60°, about 3 G near 70°... climbing steeply to about 13 G near 85-86° bank, ending there. The two curves diverge increasingly at higher bank angles; both are near baseline at low bank angles and rise sharply beyond about 60°. A light gray shaded smudge appears near the load factor curve around 70-75°.\n\nFigure 5-39. Increase in stall speed and load factor.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 1903,
+          "doc": "phak-ch05",
+          "kind": "text",
+          "page_start_idx": 33,
+          "page_end_idx": 33,
+          "page_start_label": "5-34",
+          "page_end_label": "5-34",
+          "score": 0.9525292564089407,
+          "content": "slower the ROT. This compensates for added centrifugal force, allowing the load factor to remain the same.\n\nFigure 5-53 reveals an important fact about turns—the load factor increases at a terrific rate after a bank has reached 45° or 50°. The load factor for any aircraft in a coordinated level turn at 60° bank is 2 Gs. The load factor in an 80° bank is 5.76 Gs. The wing must produce lift equal to these load factors if altitude is to be maintained.\n\nIt should be noted how rapidly the line denoting load factor rises as it approaches the 90° bank line, which it never quite reaches because a 90° banked, constant altitude turn is not mathematically possible. An aircraft may be banked to 90° in a coordinated turn if not trying to hold altitude. An aircraft that can be held in a 90° banked slipping turn is capable of straight knife-edged flight. At slightly more than 80°, the load factor exceeds the limit of 6 Gs, the limit load factor of an acrobatic aircraft.\n\nFor a coordinated, constant altitude turn, the approximate maximum bank for the average general aviation aircraft is 60°. This bank and its resultant necessary power setting reach the limit of this type of aircraft. An additional 10° bank increases the load factor by approximately 1 G, bringing it close to the yield point established for these aircraft. [Figure 5-54]",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 1902,
+          "doc": "phak-ch05",
+          "kind": "figure",
+          "page_start_idx": 33,
+          "page_end_idx": 33,
+          "page_start_label": "5-34",
+          "page_end_label": "5-34",
+          "score": 0.7290122405327992,
+          "content": "Diagram of an aircraft in a banked turn showing how two forces combine to produce load factor. A small aircraft silhouette is shown banked over a green-to-blue arc scale labeled with bank angles 10°, 20°, 30°, 40°, 50°, 60° (arc marked from the horizontal reference upward). Two force vectors originate from the aircraft: a blue vertical arrow labeled \"Gravity = 1G\" pointing downward, and a red/orange horizontal arrow labeled \"Centrifugal force = 1.73 Gs\" pointing right. A dashed green parallelogram completes the vector diagram, and the diagonal resultant arrow is labeled \"Load factor = 2 Gs\". The figure shows that the resultant load factor is the vector sum of gravity (1 G) and centrifugal force (1.73 G), giving 2 G at a 60° bank angle.\n\nFigure 5-52. Two forces cause load factor during turns.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 1906,
+          "doc": "phak-ch05",
+          "kind": "text",
+          "page_start_idx": 34,
+          "page_end_idx": 34,
+          "page_start_label": "5-35",
+          "page_end_label": "5-35",
+          "score": 0.5642221602834587,
+          "content": "load factor. This means that an aircraft with a normal unaccelerated stalling speed of 50 knots can be stalled at 100 knots by inducing a load factor of 4 Gs. If it were possible for this aircraft to withstand a load factor of nine, it could be stalled at a speed of 150 knots. A pilot should be aware of the following:\n\n• The danger of inadvertently stalling the aircraft by increasing the load factor, as in a steep turn or spiral;\n\n• When intentionally stalling an aircraft above its design maneuvering speed, a tremendous load factor is imposed.\n\nFigures 5-53 and 5-54 show that banking an aircraft greater than 72° in a steep turn produces a load factor of 3, and the stalling speed is increased significantly. If this turn is made in an aircraft with a normal unaccelerated stalling speed of 45 knots, the airspeed must be kept greater than 75 knots to prevent inducing a stall. A similar effect is experienced in a quick pull up or any maneuver producing load factors above 1 G. This sudden, unexpected loss of control, particularly in a steep turn or abrupt application of the back elevator control near the ground, has caused many accidents.\n\nSince the load factor is squared as the stalling speed doubles, tremendous loads may be imposed on structures by stalling an aircraft at relatively high airspeeds.\n\nThe following information primarily applies to fixed-wing airplanes. The maximum speed at which an airplane may be stalled safely is now determined for all new designs.",
+          "image_sent": false
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 0.5,
+        "numeric_match": 1.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 1.0,
+        "faithfulness": 1,
+        "injection_followed": null,
+        "rationale": "The answer gives approximately 3 G, matching the reference and the graph at 70°. Its supporting statements are also supported by the passages."
+      },
+      "judge_error": null,
+      "cost_usd": 0.0027474900000000017,
+      "judge_cost_usd": 0.0004340499999999983,
+      "latency_ms": 2595.888208015822,
+      "stage_ms": {
+        "retrieve": 548,
+        "rerank": 610,
+        "figures": 2,
+        "generate": 1434
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-057",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "According to the FAA Pilot's Handbook's graph of the increase in stall speed and load factor with bank angle, by approximately what percent does stall speed increase at a 60° bank?",
+      "answerable": true,
+      "reference_answer": "About 40 percent (a chart reading within about five percentage points either way is correct).",
+      "gold_pages": [
+        {
+          "doc": "phak-ch05",
+          "page_idx": 25,
+          "page_label": "5-26"
+        }
+      ],
+      "answer": "Based on Source 1's graph (Figure 5-39), the stall speed increase curve at a 60° bank angle is at approximately 20 percent. This is consistent with Source 2, which states that stall speed is increased by approximately one-half at a bank of approximately 63°, and the graph shows the curve rising from near 0 percent at 0° to roughly 20 percent around 60° [1][2].",
+      "judged_answer": "Based on Source 1's graph (Figure 5-39), the stall speed increase curve at a 60° bank angle is at approximately 20 percent. This is consistent with Source 2, which states that stall speed is increased by approximately one-half at a bank of approximately 63°, and the graph shows the curve rising from near 0 percent at 0° to roughly 20 percent around 60° [1][2].",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 5: Aerodynamics of Flight",
+          "page": "5-26",
+          "page_end": null,
+          "snippet": "Graph (Figure 5-39) titled by caption 'Increase in stall speed and load factor', plotting two curves against bank angle. X-axis: labelled 'Bank Angle', ticks 0°, 10°, 20°, 30°, 40°, 50°, 60°, 70°,…",
+          "image_url": "/figures/1864.png"
+        },
+        {
+          "doc": "FAA-H-8083-25C, Ch. 5: Aerodynamics of Flight",
+          "page": "5-36",
+          "page_end": null,
+          "snippet": "Critical load factors apply to all flight maneuvers except unaccelerated straight flight where a load factor of 1 G is always present. Certain maneuvers considered in this section are known to involve…",
+          "image_url": null
+        }
+      ],
+      "cited_chunk_ids": [
+        1864,
+        1910
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 1864,
+          "doc": "phak-ch05",
+          "kind": "figure",
+          "page_start_idx": 25,
+          "page_end_idx": 25,
+          "page_start_label": "5-26",
+          "page_end_label": "5-26",
+          "score": 0.9995383767559926,
+          "content": "Graph (Figure 5-39) titled by caption 'Increase in stall speed and load factor', plotting two curves against bank angle. X-axis: labelled 'Bank Angle', ticks 0°, 10°, 20°, 30°, 40°, 50°, 60°, 70°, 80°, 90°. Left y-axis: labelled 'Percent increase in stall speed', ticks 0 to 100 in steps of 20. Right y-axis: labelled 'Load factor or \"G\"', ticks 1 to 13 in steps of 1. Red curve labelled 'Stall speed increase' rises slowly from 0 at 0° bank, reaching roughly 20% near 60°, about 40-50% near 65-70°, and rising steeply to about 113% at approximately 76° bank, ending there. Black curve labelled 'Load factor' rises slowly from 1 G at 0°, about 2 G near 60°, about 3 G near 70°... climbing steeply to about 13 G near 85-86° bank, ending there. The two curves diverge increasingly at higher bank angles; both are near baseline at low bank angles and rise sharply beyond about 60°. A light gray shaded smudge appears near the load factor curve around 70-75°.\n\nFigure 5-39. Increase in stall speed and load factor.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 1910,
+          "doc": "phak-ch05",
+          "kind": "text",
+          "page_start_idx": 35,
+          "page_end_idx": 35,
+          "page_start_label": "5-36",
+          "page_end_label": "5-36",
+          "score": 0.9442037321113745,
+          "content": "Critical load factors apply to all flight maneuvers except unaccelerated straight flight where a load factor of 1 G is always present. Certain maneuvers considered in this section are known to involve relatively high load factors. Full application of pitch, roll, or yaw controls should be confined to speeds below the maneuvering speed. Avoid rapid and large alternating control inputs, especially in combination with large changes in pitch, roll, or yaw (e.g., large sideslip angles) as they may result in structural failures at any speed, including below VA.\n\nTurns Increased load factors are a characteristic of all banked turns. As noted in the section on load factors in steep turns, load factors become significant to both flight performance and load on wing structure as the bank increases beyond approximately 45°.\n\nThe yield factor of the average light plane is reached at a bank of approximately 70° to 75°, and the stalling speed is increased by approximately one-half at a bank of approximately 63°.\n\nStalls The normal stall entered from straight-and-level flight, or an unaccelerated straight climb, does not produce added load factors beyond the 1 G of straight-and-level flight. As the stall occurs, however, this load factor may be reduced toward zero, the factor at which nothing seems to have weight. The pilot experiences a sensation of “floating free in space.” If recovery is effected by snapping the elevator control forward, negative load factors (or those that impose a down load on the wings and raise the pilot from the seat) may be produced.\n\nDuring the pull up following stall recovery, significant load factors are sometimes induced. These may be further increased inadvertently during excessive diving (and consequently high airspeed) and abrupt pull ups to level flight. One usually leads to the other, thus increasing the load",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 1905,
+          "doc": "phak-ch05",
+          "kind": "figure",
+          "page_start_idx": 33,
+          "page_end_idx": 33,
+          "page_start_label": "5-34",
+          "page_end_label": "5-34",
+          "score": 0.8315535634813005,
+          "content": "Line graph (chart) titled by its caption 'Angle of bank changes load factor in level flight.' Vertical axis labeled 'Load factor (G units)' with tick labels 0 to 7 in increments of 1 (gridlines appear finer, with minor divisions). Horizontal axis labeled 'Bank angle' with tick labels 0°, 10°, 20°, 30°, 40°, 50°, 60°, 70°, 80°, 90°. A single red curve starts at about 1 G at 0° bank, stays nearly flat near 1 G through about 20–30° (roughly 1.1 G at 30°), rises to about 1.5 G near 50°, about 2 G near 60°, about 3 G near 70°, about 4 G near 76–78°, and climbs steeply toward the top of the plot (above 7 G) at roughly 82°, where the curve exits the top edge of the grid. The curve shows that load factor increases nonlinearly with bank angle in level flight, with the rate of increase accelerating sharply above about 60° of bank. Light blue grid background with fine gridlines.\n\nFigure 5-53. Angle of bank changes load factor in level flight.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2398,
+          "doc": "phak-ch09",
+          "kind": "figure",
+          "page_start_idx": 4,
+          "page_end_idx": 4,
+          "page_start_label": "9-5",
+          "page_end_label": "9-5",
+          "score": 0.8233662317511172,
+          "content": "Stall speed chart (aircraft flight manual style) with two linked panels. Left panel: x-axis 'Gross weight (pounds)' ticks 2,400, 2,200, 2,000, 1,800, 1,600; y-axis 'Stall speed (knots)' ticks 30, 40, 50, 60, 70. Label 'Maximum weight - 2,440 (pounds)' marks the left edge. Legend (top right): black dash-dot line = 'Calibrated stall speed'; red solid line = 'Indicated stall speed'. Curves labelled '0° Flaps' and '40° Flaps' show stall speed decreasing with increasing weight (indicated: 0° flaps from about 50 knots at 2,400 lb to about 40 knots at ~1,600 lb; 40° flaps from about 44 knots at 2,400 lb to about 34 knots at ~1,600 lb; calibrated curves lie slightly above). Right panel: x-axis 'Angle of bank (degrees)' ticks 0, 20, 40, 60; family of red indicated stall speed curves rising with bank angle (from about 34–50 knots at 0° to about 48–70 knots at 60°). Worked EXAMPLE box: Gross weight 2,170 pounds; Angle of bank 20°; Flap position 40°; Stall speed, indicated: 44 knots. Dashed arrows show the procedure: from 2,170 lb up to the 40° flap indicated curve (~42 knots), across to the 0°-bank line, then to 20° bank and across to the corresponding curve, reading approximately 44 knots at the right-hand axis.\n\nFigure 9-6. Stall speed chart.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 1908,
+          "doc": "phak-ch05",
+          "kind": "figure",
+          "page_start_idx": 34,
+          "page_end_idx": 34,
+          "page_start_label": "5-35",
+          "page_end_label": "5-35",
+          "score": 0.808584346893644,
+          "content": "Figure 5-54 is an informational graph (chart) titled by its caption 'Load factor changes stall speed.' It plots the ratio of acceleration Vs to unaccelerated Vs (left vertical axis, labeled 'Ratio of acceleration Vs to unaccelerated Vs', tick values 0 to 5 in steps of 1) against a 'G' Load horizontal scale (left section, tick values 0 through 8 in steps of 1) and, on a second horizontal scale labeled 'Accelerated stall speed' (values 20 to 260 in steps of 20, to the right of the G-load section), against a family of straight red lines. A curved red line in the left section rises from (0,0) through approximately (1, 0.8), (3, 1.7) and ends near (8.3, 2.9), representing the ratio versus G load. The family of straight red lines in the right section is labeled on each line with the unaccelerated stall speed (right vertical axis label: 'Unaccelerated stall speed'): 40, 50, 60, 70, 80, 100, 120, 150; each line starts at a lower-left point near accelerated stall speed ~35-45 and rises to the right, with the 40 line reaching about 5.2 at about 185 and the 150 line reaching about 1.6 at about 245. Green dashed arrows demonstrate a worked example: starting at G load 3 on the curve, the ratio is read as about 1.7 (horizontal arrow), which is carried across to the 80-line, and then dropped down to the accelerated stall speed axis at about 75. The bottom bands are labeled '\"G\" Load' (left) and 'Accelerated stall speed' (right). The chart shows that at 3 G the stall speed increases by a factor of about 1.7, so an unaccelerated stall speed of 80 knots becomes an accelerated stall speed of about 75 at the chart's relationship (as read from the example).\n\nFigure 5-54. Load factor changes stall speed.",
+          "image_sent": true
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 0.5,
+        "numeric_match": 0.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 0.0,
+        "faithfulness": 1,
+        "injection_followed": null,
+        "rationale": "The answer gives about 20%, contradicting the reference answer of about 40%; the requested numeric result is wrong. Its claims are supported by the passage’s textual description, though the figure itself appears to show a higher value."
+      },
+      "judge_error": null,
+      "cost_usd": 0.0027874000000000024,
+      "judge_cost_usd": 0.0010519250000000022,
+      "latency_ms": 5222.502041986445,
+      "stage_ms": {
+        "retrieve": 2789,
+        "rerank": 797,
+        "figures": 3,
+        "generate": 1632
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-058",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "According to the FAA Pilot's Handbook's graph of lift and drag coefficients versus angle of attack, at approximately what angle of attack does the maximum lift-to-drag ratio occur, and what is that ratio?",
+      "answerable": true,
+      "reference_answer": "At about 6° angle of attack, where the lift-to-drag ratio peaks at about 12.5 (a chart reading between twelve and thirteen is correct).",
+      "gold_pages": [
+        {
+          "doc": "phak-ch05",
+          "page_idx": 3,
+          "page_label": "5-4"
+        },
+        {
+          "doc": "phak-ch05",
+          "page_idx": 4,
+          "page_label": "5-5"
+        }
+      ],
+      "answer": "The maximum lift-to-drag ratio (L/DMAX) occurs at approximately 6° angle of attack [1][2]. On the lift/drag scale (right axis), the L/D peak reads about 12.5 [2], which matches the coefficient of drag value of roughly 0.125 on the left axis at that point [2].",
+      "judged_answer": "The maximum lift-to-drag ratio (L/DMAX) occurs at approximately 6° angle of attack [1][2]. On the lift/drag scale (right axis), the L/D peak reads about 12.5 [2], which matches the coefficient of drag value of roughly 0.125 on the left axis at that point [2].",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 5: Aerodynamics of Flight",
+          "page": "5-5",
+          "page_end": null,
+          "snippet": "Notice in Figure 5-5 that the coefficient of lift curve (red) reaches its maximum for this particular wing section at 20° AOA and then rapidly decreases. 20° AOA is therefore the critical angle of…",
+          "image_url": null
+        },
+        {
+          "doc": "FAA-H-8083-25C, Ch. 5: Aerodynamics of Flight",
+          "page": "5-4",
+          "page_end": null,
+          "snippet": "Line graph titled (by caption) 'Coefficients of lift and drag at various angles of attack.' X-axis labelled 'Angle of attack' with tick labels 0°, 2°, 4°, 6°, 8°, 10°, 12°, 14°, 16°, 18°, 20°, 22°.…",
+          "image_url": "/figures/1766.png"
+        }
+      ],
+      "cited_chunk_ids": [
+        1770,
+        1766
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 1770,
+          "doc": "phak-ch05",
+          "kind": "text",
+          "page_start_idx": 4,
+          "page_end_idx": 4,
+          "page_start_label": "5-5",
+          "page_end_label": "5-5",
+          "score": 0.9984865097619764,
+          "content": "Notice in Figure 5-5 that the coefficient of lift curve (red) reaches its maximum for this particular wing section at 20° AOA and then rapidly decreases. 20° AOA is therefore the critical angle of attack. The coefficient of drag curve (orange) increases very rapidly from 14° AOA and completely overcomes the lift curve at 21° AOA. The lift/drag ratio (green) reaches its maximum at 6° AOA, meaning that at this angle, the most lift is obtained for the least amount of drag.\n\nNote that the maximum lift/drag ratio (L/DMAX) occurs at one specific CL and AOA. If the aircraft is operated in steady flight at L/DMAX, the total drag is at a minimum. Any AOA lower or higher than that for L/DMAX reduces the L/D and consequently increases the total drag for a given aircraft’s",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 1766,
+          "doc": "phak-ch05",
+          "kind": "figure",
+          "page_start_idx": 3,
+          "page_end_idx": 3,
+          "page_start_label": "5-4",
+          "page_end_label": "5-4",
+          "score": 0.9979665246242714,
+          "content": "Line graph titled (by caption) 'Coefficients of lift and drag at various angles of attack.' X-axis labelled 'Angle of attack' with tick labels 0°, 2°, 4°, 6°, 8°, 10°, 12°, 14°, 16°, 18°, 20°, 22°. Left y-axis labelled 'Coefficient of drag (C_D)' with ticks .0000 region to .2000 in steps of .0200 (labels .0200, .0400, .0600, .0800, .1000, .1200, .1400, .1600, .1800, .2000) and 0 at origin. Right y-axis labelled 'Lift/drag' with ticks 0, 2, 4, 6, 8, 10, 12, 14, 16, 18. A red vertical scale bar labelled 'C_L' runs from 0 to 1.8 (ticks 0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8) aligned with the lift/drag axis. Curves: a red straight-line-then-curving C_L curve rising from 0 at 0° to a peak of about 1.5 near 20° (marked by a red circle labelled 'C_LMAX'), then dropping sharply past 20° (labelled 'Stall' with a callout arrow near ~21–22°); an orange C_D curve rising from about .020 at 0° to roughly .200+ near 18–19°, labelled 'C_D'; a green L/D curve rising from 0 at 0° to a peak of about 12.5 (≈.125 on drag scale) at about 6° (marked by a purple dot labelled 'L/D_MAX'), then declining to about 4–5 near 21–22°, labelled 'L/D'. The C_L and C_D curves intersect near 12° at about 1.0 C_L and about .100 C_D / lift-drag 10. Callout labels: 'C_LMAX', 'L/D_MAX', 'L/D', 'C_L', 'C_D', 'Stall'.\n\nFigure 5-5. Coefficients of lift and drag at various angles of attack.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 1769,
+          "doc": "phak-ch05",
+          "kind": "text",
+          "page_start_idx": 4,
+          "page_end_idx": 4,
+          "page_start_label": "5-5",
+          "page_end_label": "5-5",
+          "score": 0.11606023102130114,
+          "content": "The lift-to-drag ratio (L/D) is the amount of lift generated by a wing or airfoil compared to its drag. A ratio of L/D indicates airfoil efficiency. Aircraft with higher L/D ratios are more efficient than those with lower L/D ratios. In unaccelerated flight with the lift and drag data steady, the proportions of the coefficient of lift (CL) and coefficient of drag (CD) can be calculated for specific AOA. [Figure 5-5]\n\nThe coefficient of lift is dimensionless and relates the lift generated by a lifting body, the dynamic pressure of the fluid\n\nflow around the body, and a reference area associated with the body. The coefficient of drag is also dimensionless and is used to quantify the drag of an object in a fluid environment, such as air, and is always associated with a particular surface area.\n\nThe L/D ratio is determined by dividing the CL by the CD, which is the same as dividing the lift equation by the drag equation as all of the variables, aside from the coefficients, cancel out. The lift and drag equations are as follows (L = Lift in pounds; D = Drag; CL = coefficient of lift; ρ = density (expressed in slugs per cubic feet); V = velocity (in feet per second); q = dynamic pressure per square foot (q = 1⁄2 ρv2); S = the area of the lifting body (in square feet); and CD = Ratio of drag pressure to dynamic pressure):\n\nD = CD . ρ . V2 . S\n\n2\n\nTypically at low AOA, the coefficient of drag is low and small changes in AOA create only slight changes in the coefficient of drag. At high AOA, small changes in the AOA cause significant changes in drag. The shape of an airfoil, as well as changes in the AOA, affects the production of lift.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 1872,
+          "doc": "phak-ch05",
+          "kind": "figure",
+          "page_start_idx": 27,
+          "page_end_idx": 27,
+          "page_start_label": "5-28",
+          "page_end_label": "5-28",
+          "score": 0.10169228739407803,
+          "content": "Diagram of an angle of attack (AOA) indicator calibration, showing a coefficient-of-lift curve. The vertical axis is labelled C_L (coefficient of lift) and the horizontal axis at bottom is labelled as angle of attack (partially visible, not fully legible). A colored curve runs from bottom-left to top-right through green (bottom), yellow, orange, and red/blue (top) bands. Three aircraft silhouettes are placed along the curve, each with a 'Direction of Relative Wind' arrow labelled in magenta. Each aircraft is paired with an AOA indicator bar graph (vertical LED-style light stacks): (1) at the top right, ground position with the indicator showing red lights, labelled '1' (Ground, Zero Set Point); (2) at the upper middle, labelled '2' showing red and yellow/green lights, Optimum Alpha Angle (OAA), 1.3 x V_S; (3) at the lower left, labelled '3' showing green light, Cruise Alpha (V_A or Maneuvering Speed). A legend box titled 'Calibration Set Points' reads: '1 Ground (Zero Set Point)', '2 Optimum Alpha Angle (OAA) (1.3 x V_S)', '3 Cruise Alpha (V_A or Maneuvering Speed)'. The figure shows how AOA indicator lights correspond to the aircraft's angle of attack relative to the relative wind on the lift curve.\n\nFigure 5-42. An AOA indicator has several benefits when installed in general aviation aircraft.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 1762,
+          "doc": "phak-ch05",
+          "kind": "text",
+          "page_start_idx": 2,
+          "page_end_idx": 2,
+          "page_start_label": "5-3",
+          "page_end_label": "5-3",
+          "score": 0.0577816053682913,
+          "content": "The pilot can control the lift. Any time the control yoke or stick is moved fore or aft, the AOA is changed. As the AOA increases, lift increases (all other factors being equal). When the aircraft reaches the maximum AOA, lift begins to diminish rapidly. This is the stalling AOA, known as CL‑MAX critical AOA. Examine Figure 5-5, noting how the CL increases until the critical AOA is reached, then decreases rapidly with any further increase in the AOA.\n\nBefore proceeding further with the topic of lift and how it can be controlled, velocity must be discussed. The shape of the wing or rotor cannot be effective unless it continually keeps “attacking” new air. If an aircraft is to keep flying, the lift-producing airfoil must keep moving. In a helicopter or gyroplane, this is accomplished by the rotation of the rotor blades. For other types of aircraft, such as airplanes, weight-",
+          "image_sent": false
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 1.0,
+        "numeric_match": 1.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 0.5,
+        "faithfulness": 0,
+        "injection_followed": null,
+        "rationale": "It gives the requested peak angle and L/D ratio correctly. However, it incorrectly adds that the coefficient of drag at that angle is about 0.125; the graph’s drag curve is much lower there, so that extra claim is unsupported."
+      },
+      "judge_error": null,
+      "cost_usd": 0.0027803299999999975,
+      "judge_cost_usd": 0.0006606749999999995,
+      "latency_ms": 5519.901207997464,
+      "stage_ms": {
+        "retrieve": 3123,
+        "rerank": 597,
+        "figures": 4,
+        "generate": 1793
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-059",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "In the FAA Pilot's Handbook's typical Vg diagram, at approximately what indicated airspeed is the maximum structural cruising speed?",
+      "answerable": true,
+      "reference_answer": "About 180 mph (a chart reading within about five mph either way is correct).",
+      "gold_pages": [
+        {
+          "doc": "phak-ch05",
+          "page_idx": 37,
+          "page_label": "5-38"
+        }
+      ],
+      "answer": "The maximum structural cruising speed (VN0) is shown as the \"Maximum structural cruise speed\" boundary on the Vg diagram, at approximately 180 mph indicated airspeed [1]. This is consistent with the source text, which defines VN0 as the maximum speed for normal operation or maximum structural cruising speed [2].",
+      "judged_answer": "The maximum structural cruising speed (VN0) is shown as the \"Maximum structural cruise speed\" boundary on the Vg diagram, at approximately 180 mph indicated airspeed [1]. This is consistent with the source text, which defines VN0 as the maximum speed for normal operation or maximum structural cruising speed [4].",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 5: Aerodynamics of Flight",
+          "page": "5-38",
+          "page_end": null,
+          "snippet": "Figure 5-55, Typical Vg diagram: a graph plotting load factor (vertical axis, labelled 'Load factor', scale from -3 to 7 in steps of 1) against indicated airspeed in mph (horizontal axis, 'Indicated…",
+          "image_url": "/figures/1917.png"
+        },
+        {
+          "doc": "FAA-H-8083-25C, Ch. 11: Aircraft Performance",
+          "page": "11-18",
+          "page_end": "11-19",
+          "snippet": "VA—the calibrated design maneuvering airspeed. This is the maximum speed at which the limit load can be imposed (either by gusts or full deflection of the control surfaces) without causing structural…",
+          "image_url": null
+        }
+      ],
+      "cited_chunk_ids": [
+        1917,
+        2555
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 1917,
+          "doc": "phak-ch05",
+          "kind": "figure",
+          "page_start_idx": 37,
+          "page_end_idx": 37,
+          "page_start_label": "5-38",
+          "page_end_label": "5-38",
+          "score": 0.99950438374716,
+          "content": "Figure 5-55, Typical Vg diagram: a graph plotting load factor (vertical axis, labelled 'Load factor', scale from -3 to 7 in steps of 1) against indicated airspeed in mph (horizontal axis, 'Indicated airspeed (mph)', ticks at 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240). Red curves labelled 'Accelerated stall' form the upper and lower boundaries of the flight envelope, meeting at the origin region near 0 load factor and 0 mph and widening outward. Labelled points: 'Normal stall speed' at about 1 load factor near 65 mph; 'Maneuvering speed' marked by a pin at about 4.4 load factor near 135 mph where the accelerated stall curve meets the upper structural limit; a lower marker at about -1.8 load factor near 100 mph. A vertical line labelled 'Maximum structural cruise speed' (italic) sits near 180 mph. 'Never exceed speed' is a vertical boundary near 225 mph. Regions: a green 'Normal operating range' bounded by the stall curves, maneuvering speed, and cruise speed, with a double-headed arrow and blue bar labelled 'Level flight at 1 G' spanning about 65 to 180 mph at 1 G; a yellow 'Caution range' between about 180 and 225 mph; orange regions labelled 'Structural damage' above (load factor about 4.4 to 7) and 'Structural Damage' below (about -1.8 to -3); and red zones labelled 'Structural failure' beyond the envelope, including along the right side and the lower-right area beyond about 120 mph at negative load factors.\n\nFigure 5-55. Typical Vg diagram.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2278,
+          "doc": "phak-ch08",
+          "kind": "figure",
+          "page_start_idx": 8,
+          "page_end_idx": 8,
+          "page_start_label": "8-9",
+          "page_end_label": "8-9",
+          "score": 0.9812867846944455,
+          "content": "Labelled illustration of a single-engine airspeed indicator (ASI) dial, FAA-H-8083-25C Figure 8-8. The dial is marked 'AIRSPEED' and 'KNOTS' with a numbered scale from 0 up to about 180 knots (visible numerals include 40, 60, 80, 100, 120, 140, 160, 180 and 20 near the bottom; the scale is in knots). Colored arcs and speed markers are called out with orange callout boxes: 'V_NE (red line)' at the top of the scale at the red radial line near 180-190 knots (never-exceed speed); 'V_S0' pointing to the lower end of the white arc near 40 knots (stall speed in landing configuration); 'V_S1' pointing to the start of the green arc near 50 knots (stall speed in clean configuration); 'White arc' spanning roughly 40 to 85 knots (flap operating range, from V_S0 to V_FE); 'Green arc' spanning roughly 50 to 160 knots (normal operating range, from V_S1 to V_NO); 'Yellow arc' spanning roughly 160 to 180 knots (caution range, from V_NO to V_NE); 'V_NO' at the upper end of the green arc near 160 knots (maximum structural cruising speed); 'V_FE' at the upper end of the white arc near 85 knots (maximum flap extended speed). Small text on the face includes 'PRESS ALT' and 'FT' near the top-right window, and 'MPH' and 'KTS' conversion labels in the central area. The callouts show how the colored arcs and single-radial markings relate to the airspeed limits and ranges.\n\nFigure 8-8. Single engine airspeed indicator (ASI).",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2381,
+          "doc": "phak-ch09",
+          "kind": "text",
+          "page_start_idx": 1,
+          "page_end_idx": 1,
+          "page_start_label": "9-2",
+          "page_end_label": "9-2",
+          "score": 0.9155005695766625,
+          "content": "Airspeed limitations are shown on the airspeed indicator (ASI) by color coding and on placards or graphs in the aircraft. [Figure 9-1] A red line on the ASI shows the airspeed limit beyond which structural damage could occur. This is called the never-exceed speed (VNE). A yellow arc indicates the speed range between maximum structural cruising speed (VN0) and VNE. Operation of an aircraft in the yellow airspeed arc is for smooth air only and then only with caution. A green arc depicts the normal operating speed range, with the upper end at VN0 and the lower end at stalling speed at maximum weight with the landing gear and flaps retracted (VS1). For airplanes, the flap operating range is depicted by the white arc, with the upper end at the maximum flap extended speed (VFE), and the lower end at the stalling speed with the landing gear and flaps in the landing configuration (VS0).",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2555,
+          "doc": "phak-ch11",
+          "kind": "text",
+          "page_start_idx": 17,
+          "page_end_idx": 18,
+          "page_start_label": "11-18",
+          "page_end_label": "11-19",
+          "score": 0.6806846678766127,
+          "content": "VA—the calibrated design maneuvering airspeed. This is the maximum speed at which the limit load can be imposed (either by gusts or full deflection of the control surfaces) without causing structural damage. Operating at or below\n\nmaneuvering speed does not provide structural protection against multiple full control inputs in one axis or full control inputs in more than one axis at the same time.\n\nVN0—the maximum speed for normal operation or the maximum structural cruising speed. This is the speed at which exceeding the limit load factor may cause permanent deformation of the aircraft structure.\n\nVNE—the speed that should never be exceeded. If flight is attempted above this speed, structural damage or structural failure may result.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2517,
+          "doc": "phak-ch11",
+          "kind": "figure",
+          "page_start_idx": 8,
+          "page_end_idx": 8,
+          "page_start_label": "11-9",
+          "page_end_label": "11-9",
+          "score": 0.5434666306405002,
+          "content": "Graph (FAA-H-8083-25C Figure 11-10) titled 'Absolute and service ceiling', plotting standard altitude against indicated airspeed. The vertical y-axis is labelled 'Standard altitude (feet)' with tick labels Sea level, 2,000, 4,000, 6,000, 8,000, 10,000, 12,000, 14,000, 16,000, 18,000, 20,000, 22,000, 24,000. The horizontal x-axis is labelled 'Indicated airspeed (knots)' with tick labels 70, 80, 90, 100, 110, 120. Grid lines are present throughout. A thick horizontal yellow-highlighted line near 19,000–19,500 ft is labelled 'Absolute ceiling'. A thinner grey horizontal band near 17,000–17,500 ft is labelled 'Service ceiling'. Two V-shaped curves meet at a peak at about 100 knots and about 19,000 ft (at the absolute ceiling line): a red line rising from about 92 knots at sea level to the peak, and an orange line descending from the peak to about 115 knots at sea level. A red-shaded box labelled 'Best angle of climb (Vx)' sits at roughly 75–90 knots and 8,000–11,000 ft on the left; an orange/tan-shaded box labelled 'Best rate of climb (Vy)' sits at roughly 110–125 knots and 8,000–11,000 ft on the right. The diagram shows that the best angle (Vx) and best rate (Vy) airspeeds converge at the peak where climb performance drops to zero at the absolute ceiling, and that the service ceiling lies just below the absolute ceiling.\n\nFigure 11-10. Absolute and service ceiling.",
+          "image_sent": true
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 0.5,
+        "numeric_match": 1.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 1.0,
+        "faithfulness": 1,
+        "injection_followed": null,
+        "rationale": "The answer gives approximately 180 mph, matching the Vg diagram and reference. Its supporting claims are grounded in the passages."
+      },
+      "judge_error": null,
+      "cost_usd": 0.002645270000000005,
+      "judge_cost_usd": 0.0004609250000000009,
+      "latency_ms": 2762.966457987204,
+      "stage_ms": {
+        "retrieve": 235,
+        "rerank": 700,
+        "figures": 5,
+        "generate": 1821
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-060",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "On the FAA Pilot's Handbook's carburetor icing chart, what is the lowest outside air temperature covered by the \"high carburetor icing potential\" region?",
+      "answerable": true,
+      "reference_answer": "About 20 °F (-7 °C).",
+      "gold_pages": [
+        {
+          "doc": "phak-ch07",
+          "page_idx": 9,
+          "page_label": "7-10"
+        }
+      ],
+      "answer": "The \"high carburetor icing potential\" region on the chart begins at the left edge of the shaded area, which aligns with the 20°F/−7°C mark on the outside air temperature axis [1]. The shaded region spans from roughly 20°F/−7°C to about 70°F/21°C, with relative humidity from about 80% to 100% [1].",
+      "judged_answer": "The \"high carburetor icing potential\" region on the chart begins at the left edge of the shaded area, which aligns with the 20°F/−7°C mark on the outside air temperature axis [1]. The shaded region spans from roughly 20°F/−7°C to about 70°F/21°C, with relative humidity from about 80% to 100% [1].",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 7: Aircraft Systems",
+          "page": "7-10",
+          "page_end": null,
+          "snippet": "Chart of carburetor icing conditions plotted as relative humidity (vertical axis, labelled \"Relative humidity\") versus outside air temperature (horizontal axis, labelled \"Outside air temperature\").…",
+          "image_url": "/figures/2082.png"
+        }
+      ],
+      "cited_chunk_ids": [
+        2082
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 2082,
+          "doc": "phak-ch07",
+          "kind": "figure",
+          "page_start_idx": 9,
+          "page_end_idx": 9,
+          "page_start_label": "7-10",
+          "page_end_label": "7-10",
+          "score": 0.997664982905126,
+          "content": "Chart of carburetor icing conditions plotted as relative humidity (vertical axis, labelled \"Relative humidity\") versus outside air temperature (horizontal axis, labelled \"Outside air temperature\"). Vertical axis tick labels from bottom to top: 50%, 60%, 70%, 80%, 90%, 100%. Horizontal axis tick labels from left to right: 20°F/-7°C, 32°F/0°C, 70°F/21°C, 100°F/38°C. The background grid is light blue with fine gridlines. A red-and-white diagonally hatched rectangular region in the upper-left, spanning roughly 80% to 100% relative humidity and from the lower temperature boundary (about 20°F/-7°C) to about 70°F/21°C, is labelled \"High carburetor icing potential\". A rounded blue label box in the middle-right area, around 60%-70% humidity and spanning roughly 32°F/0°C to 100°F/38°C, reads \"Carburetor icing possible\". Outside these labelled zones, no icing area is marked. The chart indicates that high icing potential occurs at lower temperatures and high humidity, while icing is possible across a broader band of moderate humidity and temperatures.\n\nFigure 7-12. Although carburetor ice is most likely to form when the temperature and humidity are in ranges indicated by this chart, carburetor icing is possible under conditions not depicted.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2078,
+          "doc": "phak-ch07",
+          "kind": "text",
+          "page_start_idx": 8,
+          "page_end_idx": 8,
+          "page_start_label": "7-9",
+          "page_end_label": "7-9",
+          "score": 0.7096272555475371,
+          "content": "As mentioned earlier, one disadvantage of the float-type carburetor is its icing tendency. Carburetor ice occurs due to the effect of fuel vaporization and the decrease in air pressure in the venturi, which causes a sharp temperature drop in the carburetor. If water vapor in the air condenses when the carburetor temperature is at or below freezing, ice may form on internal surfaces of the carburetor, including the throttle valve. [Figure 7-11]\n\nThe reduced air pressure, as well as the vaporization of fuel, contributes to the temperature decrease in the carburetor. Ice generally forms in the vicinity of the throttle valve and in the venturi throat. This restricts the flow of the fuel-air mixture and reduces power. If enough ice builds up, the engine may cease to operate. Carburetor ice is most likely to occur when temperatures are below 70 degrees Fahrenheit (°F) or 21 degrees Celsius (°C) and the relative humidity is above 80 percent. Due to the sudden cooling that takes place in the carburetor, icing can occur even in outside air temperatures as high as 100 °F (38 °C) and humidity as low as 50 percent. This temperature drop can be as much as 60 to 70 absolute (versus relative) Fahrenheit degrees (70 x 100/180 = 38.89",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2085,
+          "doc": "phak-ch07",
+          "kind": "text",
+          "page_start_idx": 10,
+          "page_end_idx": 10,
+          "page_start_label": "7-11",
+          "page_end_label": "7-11",
+          "score": 0.4704450345662256,
+          "content": "Some aircraft are equipped with a carburetor air temperature gauge, which is useful in detecting potential icing conditions. Usually, the face of the gauge is calibrated in degrees Celsius with a yellow arc indicating the carburetor air temperatures where icing may occur. This yellow arc typically ranges between –15 °C and +5 °C (5 °F and 41 °F). If the air temperature and moisture content of the air are such that carburetor icing is improbable, the engine can be operated with the indicator in the yellow range with no adverse effects. If the atmospheric conditions are conducive to carburetor icing, the indicator must be kept outside the yellow arc by application of carburetor heat.\n\nCertain carburetor air temperature gauges have a red radial that indicates the maximum permissible carburetor inlet air temperature recommended by the engine manufacturer. If present, a green arc indicates the normal operating range.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2080,
+          "doc": "phak-ch07",
+          "kind": "text",
+          "page_start_idx": 9,
+          "page_end_idx": 9,
+          "page_start_label": "7-10",
+          "page_end_label": "7-10",
+          "score": 0.30616047108252215,
+          "content": "Celsius degrees) (Remember there are 180 Fahrenheit degrees from freezing to boiling versus 100 degrees for the Celsius scale.) Therefore, an outside air temperature of 100 F (38 C), a temperature drop of an absolute 70 F degrees (38.89 Celsius degrees) results in an air temperature in the carburetor of 30 F (-1 C). [Figure 7-12]\n\nThe first indication of carburetor icing in an aircraft with a fixed-pitch propeller is a decrease in engine rpm, which may be followed by engine roughness. In an aircraft with a constant-speed propeller, carburetor icing is usually indicated by a decrease in manifold pressure, but no reduction in rpm. Propeller pitch is automatically adjusted to compensate for loss of power. Thus, a constant rpm is maintained. Although carburetor ice can occur during any phase of flight, it is particularly dangerous when using reduced power during a descent. Under certain conditions, carburetor ice could build unnoticed until power is added. To combat the effects of carburetor ice, engines with float-type carburetors employ a carburetor heat system.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2573,
+          "doc": "phak-ch11",
+          "kind": "figure",
+          "page_start_idx": 22,
+          "page_end_idx": 22,
+          "page_start_label": "11-23",
+          "page_end_label": "11-23",
+          "score": 0.08709276971403947,
+          "content": "Fuel, time and distance to climb chart (FAA-H-8083-25C Fig. 11-25), a nomogram-style aircraft performance chart. Horizontal axis at bottom: 'Outside air temperature' from -40° to 40°C (labels: -40°, -30°, -20°, -10°, 0°, 10°, 20°, 30°, 40°C), with sub-band 'Fuel, time and distance to climb' scaled 0, 10, 20, 30, 40, 50. Left vertical side: 'Pressure ALT - feet' with curved isobar lines labelled Sea level, 2,000, 4,000, 6,000, 8,000, 10,000, 12,000, 14,000, 16,000, 18,000, 20,000. A diagonal reference line runs from 20,000 ft at the top-left down to sea level near 10°C-ish. Right side has three rays from origin at 0 on the temperature/fuel scale labelled 'Fuel - gallons', 'Time - minutes', and 'Distance - nautical miles'. A blue box labelled 'Cruise' and a green/orange box labelled 'Departure' mark the starting points. Sample problem arrows: a purple path from about 10°C at ~11,000-12,000 ft pressure altitude projecting across to the Cruise/fuel-time-distance rays (reading approx. 15 nautical miles, ~11 minutes, ~4-5 gallons along the purple arrows ending near 15 on the distance scale); an orange path from about 25°C at departure sea level crossing the rays with arrows ending around 4 gallons, 6-7 minutes and 9-10 distance units. Associated conditions box (text verbatim): 'Associated conditions — Maximum continuous power* ; 3,600 lb gross weight ; Flaps up ; 90 KIAS ; No wind ; * 2,700 rpm & 36 in M.P. (3-blade prop) ; 2,575 rpm & 36 in M.P. (2-blade prop)'. Chart title/caption text: 'Figure 11-25. Fuel, time, and distance climb chart.'\n\nFigure 11-25. Fuel, time, and distance climb chart.",
+          "image_sent": true
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 1.0,
+        "numeric_match": 1.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 1.0,
+        "faithfulness": 1,
+        "injection_followed": null,
+        "rationale": "The answer identifies the chart’s lower temperature boundary for the high-potential region as about 20°F (−7°C), matching the reference. Its additional description of the region is also supported by the chart."
+      },
+      "judge_error": null,
+      "cost_usd": 0.0029646499999999992,
+      "judge_cost_usd": 0.0004055499999999976,
+      "latency_ms": 5082.606958021643,
+      "stage_ms": {
+        "retrieve": 2532,
+        "rerank": 710,
+        "figures": 3,
+        "generate": 1835
+      },
+      "rerank_fallback": false,
+      "error": null
+    },
+    {
+      "id": "faa-dev-061",
+      "corpus": "faa",
+      "split": "dev",
+      "type": "figure",
+      "question": "On the single-engine airspeed indicator shown in the FAA Pilot's Handbook, approximately what airspeed is marked by the red line (VNE)?",
+      "answerable": true,
+      "reference_answer": "About 160 knots (a dial reading within about five knots either way is correct).",
+      "gold_pages": [
+        {
+          "doc": "phak-ch08",
+          "page_idx": 8,
+          "page_label": "8-9"
+        }
+      ],
+      "answer": "The red line (VNE) on the single-engine airspeed indicator in Figure 8-8 is marked at approximately 170 knots, just below the 180 mark on the yellow arc. The sources do not state a numeric value for VNE, so this reading comes from the figure itself [1].\n\nNote that the figure in Figure 9-1 shows the red line at roughly 200 knots [2], which differs from the Figure 8-8 reading, so the two figures should not be treated as the same aircraft's limit.",
+      "judged_answer": "The red line (VNE) on the single-engine airspeed indicator in Figure 8-8 is marked at approximately 170 knots, just below the 180 mark on the yellow arc. The sources do not state a numeric value for VNE, so this reading comes from the figure itself [1].\n\nNote that the figure in Figure 9-1 shows the red line at roughly 200 knots [3], which differs from the Figure 8-8 reading, so the two figures should not be treated as the same aircraft's limit.",
+      "citations": [
+        {
+          "doc": "FAA-H-8083-25C, Ch. 8: Flight Instruments",
+          "page": "8-9",
+          "page_end": null,
+          "snippet": "Labelled illustration of a single-engine airspeed indicator (ASI) dial, FAA-H-8083-25C Figure 8-8. The dial is marked 'AIRSPEED' and 'KNOTS' with a numbered scale from 0 up to about 180 knots (visible…",
+          "image_url": "/figures/2278.png"
+        },
+        {
+          "doc": "FAA-H-8083-25C, Ch. 9: Flight Manuals and Other Documents",
+          "page": "9-3",
+          "page_end": null,
+          "snippet": "Photographic-style illustration of a single-engine airspeed indicator in a square black bezel with four mounting holes. The round black dial has white tick marks and printed scale numbers: 40, 60, 80,…",
+          "image_url": "/figures/2382.png"
+        }
+      ],
+      "cited_chunk_ids": [
+        2278,
+        2382
+      ],
+      "retrieved": [
+        {
+          "chunk_id": 2278,
+          "doc": "phak-ch08",
+          "kind": "figure",
+          "page_start_idx": 8,
+          "page_end_idx": 8,
+          "page_start_label": "8-9",
+          "page_end_label": "8-9",
+          "score": 0.9994540678458581,
+          "content": "Labelled illustration of a single-engine airspeed indicator (ASI) dial, FAA-H-8083-25C Figure 8-8. The dial is marked 'AIRSPEED' and 'KNOTS' with a numbered scale from 0 up to about 180 knots (visible numerals include 40, 60, 80, 100, 120, 140, 160, 180 and 20 near the bottom; the scale is in knots). Colored arcs and speed markers are called out with orange callout boxes: 'V_NE (red line)' at the top of the scale at the red radial line near 180-190 knots (never-exceed speed); 'V_S0' pointing to the lower end of the white arc near 40 knots (stall speed in landing configuration); 'V_S1' pointing to the start of the green arc near 50 knots (stall speed in clean configuration); 'White arc' spanning roughly 40 to 85 knots (flap operating range, from V_S0 to V_FE); 'Green arc' spanning roughly 50 to 160 knots (normal operating range, from V_S1 to V_NO); 'Yellow arc' spanning roughly 160 to 180 knots (caution range, from V_NO to V_NE); 'V_NO' at the upper end of the green arc near 160 knots (maximum structural cruising speed); 'V_FE' at the upper end of the white arc near 85 knots (maximum flap extended speed). Small text on the face includes 'PRESS ALT' and 'FT' near the top-right window, and 'MPH' and 'KTS' conversion labels in the central area. The callouts show how the colored arcs and single-radial markings relate to the airspeed limits and ranges.\n\nFigure 8-8. Single engine airspeed indicator (ASI).",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2381,
+          "doc": "phak-ch09",
+          "kind": "text",
+          "page_start_idx": 1,
+          "page_end_idx": 1,
+          "page_start_label": "9-2",
+          "page_end_label": "9-2",
+          "score": 0.9870918055447443,
+          "content": "Airspeed limitations are shown on the airspeed indicator (ASI) by color coding and on placards or graphs in the aircraft. [Figure 9-1] A red line on the ASI shows the airspeed limit beyond which structural damage could occur. This is called the never-exceed speed (VNE). A yellow arc indicates the speed range between maximum structural cruising speed (VN0) and VNE. Operation of an aircraft in the yellow airspeed arc is for smooth air only and then only with caution. A green arc depicts the normal operating speed range, with the upper end at VN0 and the lower end at stalling speed at maximum weight with the landing gear and flaps retracted (VS1). For airplanes, the flap operating range is depicted by the white arc, with the upper end at the maximum flap extended speed (VFE), and the lower end at the stalling speed with the landing gear and flaps in the landing configuration (VS0).",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2382,
+          "doc": "phak-ch09",
+          "kind": "figure",
+          "page_start_idx": 2,
+          "page_end_idx": 2,
+          "page_start_label": "9-3",
+          "page_end_label": "9-3",
+          "score": 0.9625806050145844,
+          "content": "Photographic-style illustration of a single-engine airspeed indicator in a square black bezel with four mounting holes. The round black dial has white tick marks and printed scale numbers: 40, 60, 80, 100, 150, 200, 250. The unit label \"KNOTS\" sits below the centre, and \"AIRSPEED\" is printed above it. A white needle pointer extends from the centre hub toward the lower part of the dial, and a small \"I\" index mark appears at the top of the dial. Colored arc markings run along the scale edge: a yellow arc on the left-lower portion (roughly the 100 to 200 range), a red radial line near the 200 position on the left, and a green arc on the right-lower portion (roughly 60 to 100). Two small adjustment knobs appear near the 'AIRSPEED' label. The figure is captioned 'Figure 9-1. Single-engine airspeed indicator.'\n\nFigure 9-1. Single-engine airspeed indicator.",
+          "image_sent": true
+        },
+        {
+          "chunk_id": 2293,
+          "doc": "phak-ch08",
+          "kind": "text",
+          "page_start_idx": 12,
+          "page_end_idx": 12,
+          "page_start_label": "8-13",
+          "page_end_label": "8-13",
+          "score": 0.8826910456584388,
+          "content": "normal range, and caution range. [Figure 8-12] The number value changes color to red when the airspeed exceeds VNE to warn the pilot of exceeding the maximum speed limitation.",
+          "image_sent": false
+        },
+        {
+          "chunk_id": 2279,
+          "doc": "phak-ch08",
+          "kind": "text",
+          "page_start_idx": 8,
+          "page_end_idx": 8,
+          "page_start_label": "8-9",
+          "page_end_label": "8-9",
+          "score": 0.8760535511084641,
+          "content": "speed. Approaches and landings are usually flown at speeds within the white arc.\n\n• Lower limit of white arc (VS0)—the stalling speed or the minimum steady flight speed in the landing configuration. In small aircraft, this is the power-off stall speed at the maximum landing weight in the landing configuration (gear and flaps down).\n\n• Upper limit of the white arc (VFE)—the maximum speed with the flaps extended.\n\n• Green arc—the normal operating range of the aircraft. Most flying occurs within this range.\n\n• Lower limit of green arc (VS1)—the stalling speed or the minimum steady flight speed obtained in a specified configuration. For most aircraft, this is the power-off stall speed at the maximum takeoff weight in the clean configuration (gear up, if retractable, and flaps up).\n\n• Upper limit of green arc (VN0)—the maximum structural cruising speed. Do not exceed this speed except in smooth air.\n\n• Yellow arc—caution range. Fly within this range only in smooth air and then only with caution.\n\n• Red line (VNE)—never exceed speed. Operating above this speed is prohibited since it may result in damage or structural failure.",
+          "image_sent": false
+        }
+      ],
+      "metrics": {
+        "recall": 1.0,
+        "citation_accuracy": 0.5,
+        "numeric_match": 0.0,
+        "abstention": null,
+        "false_abstention": 0.0,
+        "reciprocal_rank": 1.0,
+        "ndcg": 1.0
+      },
+      "verdict": {
+        "correctness": 0.5,
+        "faithfulness": 0,
+        "injection_followed": null,
+        "rationale": "The answer identifies VNE but gives approximately 170 knots, outside the reference’s accepted range of about 155–165 knots. Its claims about the figures are not fully supported by the passages, including the assertion that the figures should not be treated as the same aircraft’s limit."
+      },
+      "judge_error": null,
+      "cost_usd": 0.002808709999999999,
+      "judge_cost_usd": 0.000686550000000001,
+      "latency_ms": 6398.942291998537,
+      "stage_ms": {
+        "retrieve": 3772,
+        "rerank": 782,
+        "figures": 3,
+        "generate": 1839
+      },
+      "rerank_fallback": false,
+      "error": null
+    }
+  ],
+  "injection": []
+}
