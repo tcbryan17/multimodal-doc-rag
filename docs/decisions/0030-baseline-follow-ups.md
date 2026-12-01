@@ -37,3 +37,12 @@ Two more findings:
 - **The held-out run is the only clean measure** of citation accuracy and of latency against the gate.
 - **The generator prompt changed after the baseline.** The final and injection runs use the new prompt (ADR 0017 requires the injection runs to match the final run's settings). The judge, and therefore calibration, is unaffected.
 - **Old reports** have no stage timings, and their `rerank_fallback` reads false.
+
+## Result of the figure re-run (2026-12-01)
+`evals/reports/20261201T191430Z-figures-trust-image.md` (13 FAA figure questions, $0.046):
+- **C worked:** `faa-dev-049` went from correctness 0 to 1 and now reads Figure 12-9 (1,075 and 1,920 ft).
+- **D worked at once:** the stage table names the slow stage. Retrieval, which includes the query-embedding call, had a p50 of 328 ms and a p95 of 5,023 ms, while reranking (p95 1,039 ms) and generation (p95 2,313 ms) stayed fast. The embeddings endpoint is the latency risk, and it was also the endpoint that timed out in the baseline.
+- **B was not enough.** `faa-dev-057` and `faa-dev-061` are still wrong. A diagnostic call ($0.002) separated the causes:
+  - `057`: with the **image only**, the generator reads 40%, which is correct. With the description and the image it says 20%, which is wrong. **The wrong text overrides the image even with rule 7.**
+  - `061`: with the image only it reads 200 kt and says the numbers are partly obscured. With both it says 180 kt. The answer is about 160 kt. **The model can't read this dial either way**: a vision limit, possibly the resolution of the rendered figure.
+- Rule 7 is kept: it changed no other answer, and it states the intended behaviour. It does not fix a description the model trusts more than the image. The owner chooses the next step (a new ADR).
