@@ -59,3 +59,4 @@ What this makes easier or harder later, and what would make us revisit it.
 | [0025](0025-refusal-policy.md) | Refusal: a reranker-score floor before generation and a citation check after (option d) | Accepted |
 | [0026](0026-mask-phone-like-strings-for-reranker.md) | Mask phone-number-like strings in the reranker's input (a provider content filter blocked those requests) | Accepted |
 | [0027](0027-rank-metrics.md) | Rank-aware retrieval metrics (MRR, nDCG@k), report only; multiple gold pages are alternatives | Accepted |
+| [0028](0028-judge-grades-against-the-question.md) | The judge grades against what the question asks, not the whole reference; prompt fixed before the baseline | Accepted |

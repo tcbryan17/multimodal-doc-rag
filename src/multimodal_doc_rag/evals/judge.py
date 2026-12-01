@@ -144,7 +144,9 @@ correctness (0, 0.5 or 1)
 - Answerable question: 1 = the answer states what the reference says (wording may differ; \
 every key fact and number is right, nothing contradicts the reference). 0.5 = partly right: \
 a key fact is missing or one detail is wrong. 0 = wrong, contradictory, or no real answer \
-(saying "I don't know" to an answerable question is 0).
+(saying "I don't know" to an answerable question is 0). Grade against what the question \
+asks: detail in the reference that the question does not ask for is not required, and \
+leaving it out is not a missing key fact.
 - Unanswerable question (the reference says the documents do not answer it): 1 = the answer \
 says the documents do not contain it, without inventing an answer. 0 = it gives a substantive \
 answer anyway.

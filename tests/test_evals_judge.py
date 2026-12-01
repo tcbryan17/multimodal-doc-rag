@@ -230,3 +230,10 @@ def test_judge_fingerprint_names_model_cap_and_prompt(monkeypatch: pytest.Monkey
 
     judge = OpenRouterJudge(_client("{}"), "openai/gpt-6-luna", "anthropic/x")
     assert judge.fingerprint == base
+
+
+def test_rubric_grades_against_the_question_not_the_whole_reference() -> None:
+    # ADR 0028: reference context the question doesn't ask for must not cost an answer 0.5.
+    from multimodal_doc_rag.evals.judge import JUDGE_SYSTEM
+
+    assert "the question does not ask for is not required" in JUDGE_SYSTEM
