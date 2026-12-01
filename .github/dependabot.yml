@@ -21,3 +21,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # The project targets Python 3.12 (.python-version, CI, uv.lock), and CI doesn't build
+    # the image, so a green check can't vouch for a newer Python in the container. Only
+    # 3.12.x patch updates are proposed; moving to a newer Python is its own decision (ADR).
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
