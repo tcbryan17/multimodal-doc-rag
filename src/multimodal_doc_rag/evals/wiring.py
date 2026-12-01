@@ -17,6 +17,7 @@ from multimodal_doc_rag.models.adapters import (
 from multimodal_doc_rag.models.cost import CostMeter, Price
 from multimodal_doc_rag.models.openrouter import OpenRouterClient
 from multimodal_doc_rag.pipeline import RagPipeline
+from multimodal_doc_rag.refusal import RERANK_FLOOR
 
 # The generators ADR 0009 plans to compare. Others are allowed (the harness is general) but
 # we warn, since a typo'd model id would otherwise only show up as a provider error.
@@ -74,6 +75,7 @@ def build_components(
     use_judge: bool,
     generator_reasoning: bool = False,
     figure_images: bool = True,
+    refusal_floor: float | None = RERANK_FLOOR,
     client: OpenRouterClient | None = None,
 ) -> EvalComponents:
     """One client (hence one meter) behind the embedder, reranker, generator and judge, so the
@@ -105,6 +107,8 @@ def build_components(
         candidates=candidates,
         top_k=top_k,
         send_figures=figure_images,
+        # The floor is on reranker scores; PassThroughReranker's stand-in ranks are not ones.
+        refusal_floor=refusal_floor if rerank else None,
     )
     return EvalComponents(
         pipeline=pipeline, judge=judge, meter=meter, client=client, judge_fingerprint=fingerprint

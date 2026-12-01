@@ -248,6 +248,10 @@ def render_markdown(report: EvalReport, gates_section: Sequence[str] = ()) -> st
             if c.figure_images
             else "withheld (--no-figure-images: descriptions only)",
         ),
+        (
+            "refusal floor (top rerank score)",
+            f"{c.refusal_floor:g}" if c.refusal_floor is not None else "none",
+        ),
         ("top_k / recall_k / candidates", f"{c.top_k} / {c.recall_k} / {c.candidates}"),
         ("limit", str(c.limit) if c.limit is not None else "none"),
         ("question types", c.question_type or "all"),

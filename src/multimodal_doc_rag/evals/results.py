@@ -108,6 +108,9 @@ class RunConfig(BaseModel):
     corpus_filter: bool = False
     # False = the generator answered from figure descriptions only (the ADR 0011 comparison).
     figure_images: bool = True
+    # ADR 0025: the reranker-score floor checked before generation. 0 = floor off (the tuning
+    # run); None = reranking off, or a report from before the floor existed.
+    refusal_floor: float | None = None
     judge_model: str | None  # None = run with --no-judge
     # `judge.judge_fingerprint`: model + output cap + exact prompt. The release check matches
     # it against the calibration grades. None = no judge, or a report from before it existed.

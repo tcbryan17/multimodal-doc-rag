@@ -56,3 +56,4 @@ What this makes easier or harder later, and what would make us revisit it.
 | [0022](0022-figure-questions-drafted-by-claude.md) | The FAA figure questions are drafted by Claude and verified by the owner | Accepted |
 | [0023](0023-pre-deploy-security-review.md) | Pre-deploy security review and hardening | Accepted |
 | [0024](0024-concept-ownership-and-governance-crosswalks.md) | Concept ownership (study guides, TODO(human) stubs) and governance crosswalks (NIST tags, ISO 42001, GDPR) | Accepted |
+| [0025](0025-refusal-policy.md) | Refusal: a reranker-score floor before generation and a citation check after (option d) | Accepted |
