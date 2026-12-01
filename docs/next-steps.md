@@ -18,13 +18,10 @@ Who does each step: **you type** (code or answers you write), **you decide**, **
 
 ### Before the dev baseline
 
-1. **You type: `src/multimodal_doc_rag/refusal.py`** (`decide_refusal`). Pick option a, b, c or d from its docstring.
-   - Uncomment the matching option test at the bottom of `tests/test_refusal_stub.py`, and delete the `@TODO` markers once the tests pass unexpectedly (strict xfail turns that into a failure on purpose).
-   - Wire it into `pipeline.py` yourself (concept code). On the reranker fallback path `Passage.score` is still the RRF score, so pass `rerank_scores=None` there. Option (d) needs two call sites: before generation and after.
-   - The stub's rule: a threshold is tuned on dev before the baseline, or a later change needs a superseding ADR. So (c) now and (b) later means a superseding ADR later; (b) or (d) now means choosing a floor without data, unless you approve a `--no-judge` dev pass first (about $0.33: generation still runs, only the judge is skipped). That report stores every retrieved passage's score, for 107 answerable and 11 unanswerable dev questions. Reports don't record a reranker fallback, and RRF scores top out near 0.033, so a run of very low scores on one item may be a fallback, not a weak match.
-   - **Claude:** writes ADR 0025 recording your choice.
+1. **Done (2026-12-01): refusal, option (d)** (ADR 0025). The owner chose (d) and Claude wrote it. The 0.10 floor was confirmed on dev with two runs with the floor off: 11/11 unanswerables refused, 0/107 answerables. Those runs also exposed a provider content filter that blocked the reranker on phone-like strings; the reranker's input is now masked (ADR 0026).
    - **You type:** guide 9's interview answers (`docs/concepts/09-prompt-citations-refusal.md`).
-2. **You type: `src/multimodal_doc_rag/evals/rank_metrics.py`** (`reciprocal_rank`, `ndcg_at_k`). Doing it before the baseline puts MRR and nDCG into the baseline report.
+   - **Optional, Claude:** record in each report whether the reranker fell back, so the next silent failure shows up without reading scores (ADR 0026).
+2. **You type: `src/multimodal_doc_rag/evals/rank_metrics.py`** (`reciprocal_rank`, `ndcg_at_k`). Every report stores its retrieved passages in order, so MRR and nDCG can also be filled in afterwards for any run.
    - **Claude:** wires both into the eval report (report-only, never a gate).
    - **You type:** guide 10's answers.
 3. **You decide: the judge prompt** (`evals/judge.py`, your concept code). "Keep it as is" is a valid answer, but say it: the fingerprint locks at calibration (ADR 0019).
@@ -173,6 +170,7 @@ The OpenRouter key has a $5 credit limit, and every run has its own cap through 
 - Ingest: about $0.25.
 - Text smoke run: $0.016.
 - Figure smoke run (2026-11-15): $0.011.
+- Refusal tuning runs (2026-12-01): two runs at $0.27 each, plus about $0.02 of reranker diagnostics.
 - Gold drafting: not recorded here.
 
 Check OpenRouter's activity page for the exact remaining balance.
