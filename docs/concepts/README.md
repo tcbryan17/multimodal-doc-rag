@@ -39,14 +39,14 @@ Model usage for agent work: Sonnet for implementation, Opus for review.
 | 9 | Prompt, citations and refusal | [09-prompt-citations-refusal.md](09-prompt-citations-refusal.md) | `answer.py`, `pipeline.py`, `refusal.py` | 0005, 0011, 0025 | built (refusal: ADR 0025) |
 | 10 | Retrieval metrics | [10-retrieval-metrics.md](10-retrieval-metrics.md) | `evals/metrics.py`, `evals/rank_metrics.py` | 0011, 0027 | built (MRR and nDCG: ADR 0027) |
 | 11 | Answer metrics and the LLM judge | [11-answer-metrics-and-judge.md](11-answer-metrics-and-judge.md) | `evals/metrics.py`, `evals/judge.py` | 0011, 0014 | built |
-| 12 | Judge calibration | [12-judge-calibration.md](12-judge-calibration.md) | `evals/calibration.py` | 0016, 0019 | built, gap: no kappa CI or weighted kappa (stub `agreement_stats.py`) |
+| 12 | Judge calibration | [12-judge-calibration.md](12-judge-calibration.md) | `evals/calibration.py`, `evals/agreement_stats.py` | 0016, 0019, 0029 | built (kappa CI and weighted kappa: ADR 0029) |
 | 13 | Release gates and cost guardrails | [13-release-gates-and-cost.md](13-release-gates-and-cost.md) | `evals/gates.toml`, `evals/gates.py`, `models/cost.py`, `spend.py` | 0016, 0017 | built |
 
 ## The three gap stubs
 
 - `src/multimodal_doc_rag/refusal.py::decide_refusal`: done (ADR 0025, option d). The owner chose the option; Claude wrote the code at the owner's request. See guide 9.
 - `src/multimodal_doc_rag/evals/rank_metrics.py::reciprocal_rank` and `src/multimodal_doc_rag/evals/rank_metrics.py::ndcg_at_k`: done (ADR 0027). The owner asked Claude to write them. See guide 10.
-- `src/multimodal_doc_rag/evals/agreement_stats.py::kappa_bootstrap_ci` and `src/multimodal_doc_rag/evals/agreement_stats.py::weighted_kappa`: a confidence interval for kappa, and a kappa that respects the 0 / 0.5 / 1 order. See guide 12.
+- `src/multimodal_doc_rag/evals/agreement_stats.py::kappa_bootstrap_ci` and `src/multimodal_doc_rag/evals/agreement_stats.py::weighted_kappa`: done (ADR 0029). The owner asked Claude to write them. See guide 12.
 
 ## Checking the links
 

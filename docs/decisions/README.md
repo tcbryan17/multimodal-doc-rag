@@ -60,3 +60,4 @@ What this makes easier or harder later, and what would make us revisit it.
 | [0026](0026-mask-phone-like-strings-for-reranker.md) | Mask phone-number-like strings in the reranker's input (a provider content filter blocked those requests) | Accepted |
 | [0027](0027-rank-metrics.md) | Rank-aware retrieval metrics (MRR, nDCG@k), report only; multiple gold pages are alternatives | Accepted |
 | [0028](0028-judge-grades-against-the-question.md) | The judge grades against what the question asks, not the whole reference; prompt fixed before the baseline | Accepted |
+| [0029](0029-agreement-statistics.md) | Weighted kappa and a bootstrap interval reported beside the calibration gate | Accepted |
