@@ -116,6 +116,8 @@ class RunConfig(BaseModel):
     # ADR 0025: the reranker-score floor checked before generation. 0 = floor off (the tuning
     # run); None = reranking off, or a report from before the floor existed.
     refusal_floor: float | None = None
+    # ADR 0031: text sent with a figure image ("description" for reports before it existed).
+    figure_text: str = "description"
     judge_model: str | None  # None = run with --no-judge
     # `judge.judge_fingerprint`: model + output cap + exact prompt. The release check matches
     # it against the calibration grades. None = no judge, or a report from before it existed.

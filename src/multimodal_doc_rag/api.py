@@ -341,6 +341,7 @@ def build_pipeline(conn: psycopg.Connection[Any], client: OpenRouterClient) -> R
             settings.generation_model,
             MAX_ANSWER_TOKENS,
             reasoning=settings.generation_reasoning,
+            figure_text=settings.generation_figure_text,
         ),
     )
 

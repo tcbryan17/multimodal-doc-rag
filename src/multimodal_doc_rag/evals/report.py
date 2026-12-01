@@ -269,6 +269,7 @@ def render_markdown(report: EvalReport, gates_section: Sequence[str] = ()) -> st
             if c.figure_images
             else "withheld (--no-figure-images: descriptions only)",
         ),
+        ("text with figure images", c.figure_text),
         (
             "refusal floor (top rerank score)",
             f"{c.refusal_floor:g}" if c.refusal_floor is not None else "none",
