@@ -23,7 +23,7 @@ Who does each step: **you type** (code or answers you write), **you decide**, **
    - **Optional, Claude:** record in each report whether the reranker fell back, so the next silent failure shows up without reading scores (ADR 0026).
 2. **Done (2026-12-01): MRR and nDCG@k** (ADR 0027), written by Claude at the owner's request and shown in every report. Gold pages are treated as alternatives.
    - **You type:** guide 10's answers.
-3. **You decide: the judge prompt** (`evals/judge.py`, your concept code). "Keep it as is" is a valid answer, but say it: the fingerprint locks at calibration (ADR 0019).
+3. **Done (2026-12-01): the judge prompt** (ADR 0028). The owner added one rule, grade against what the question asks; the prompt is now fixed (fingerprint `0b2fb3f08bbe`).
    - **You type:** guide 11's answers.
 4. **Claude runs: the dev baseline** (details below). `evals/gates.toml` is frozen from here.
 
