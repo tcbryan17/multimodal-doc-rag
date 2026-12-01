@@ -47,11 +47,10 @@ from dataclasses import dataclass
 from multimodal_doc_rag.evals.metrics import is_abstention
 from multimodal_doc_rag.types import Passage
 
-# PROVISIONAL (ADR 0025). The minimum top reranker score (qwen3-reranker-8b, 0 to 1) worth
-# asking the generator about. Set low on purpose: answerable smoke questions scored 0.996 to
-# 1.0 at rank 1, so 0.10 should only catch retrieval that found nothing relevant. To be
-# confirmed on the dev set before the baseline, by a run with `--refusal-floor 0`. A new
-# reranker model means a new floor: scores are not comparable across rerankers.
+# ADR 0025. The minimum top reranker score (qwen3-reranker-8b, 0 to 1) worth asking the
+# generator about. Confirmed on dev with the floor off: the lowest answerable top score was
+# 0.53, and 3 of 11 unanswerables scored under 0.10. A new reranker model means a new floor:
+# scores are not comparable across rerankers.
 RERANK_FLOOR = 0.10
 
 

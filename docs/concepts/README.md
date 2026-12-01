@@ -36,7 +36,7 @@ Model usage for agent work: Sonnet for implementation, Opus for review.
 | 6 | Fusion (RRF) | [06-fusion.md](06-fusion.md) | `search.py` | 0010 | built |
 | 7 | Reranking | [07-reranking.md](07-reranking.md) | `pipeline.py`, `models/adapters.py` | 0009 | built |
 | 8 | Multimodal figures | [08-multimodal-figures.md](08-multimodal-figures.md) | `ingest.py`, `models/adapters.py`, `search.py` | 0008, 0015 | built |
-| 9 | Prompt, citations and refusal | [09-prompt-citations-refusal.md](09-prompt-citations-refusal.md) | `answer.py`, `pipeline.py`, `refusal.py` | 0005, 0011, 0025 | built (refusal: ADR 0025, floor provisional) |
+| 9 | Prompt, citations and refusal | [09-prompt-citations-refusal.md](09-prompt-citations-refusal.md) | `answer.py`, `pipeline.py`, `refusal.py` | 0005, 0011, 0025 | built (refusal: ADR 0025) |
 | 10 | Retrieval metrics | [10-retrieval-metrics.md](10-retrieval-metrics.md) | `evals/metrics.py` | 0011 | built, gap: no rank-aware metric (stub `rank_metrics.py`) |
 | 11 | Answer metrics and the LLM judge | [11-answer-metrics-and-judge.md](11-answer-metrics-and-judge.md) | `evals/metrics.py`, `evals/judge.py` | 0011, 0014 | built |
 | 12 | Judge calibration | [12-judge-calibration.md](12-judge-calibration.md) | `evals/calibration.py` | 0016, 0019 | built, gap: no kappa CI or weighted kappa (stub `agreement_stats.py`) |
