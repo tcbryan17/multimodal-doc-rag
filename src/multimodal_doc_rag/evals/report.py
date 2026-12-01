@@ -101,6 +101,25 @@ def _cost_latency(report: EvalReport) -> list[str]:
     return lines
 
 
+STAGES = ("retrieve", "rerank", "figures", "generate")
+
+
+def _stage_latency(report: EvalReport) -> list[str]:
+    """Where the time went (ADR 0030): p50 / p95 per pipeline stage over the whole run, and
+    how many questions fell back to RRF order because the reranker failed."""
+    ok = [r for r in report.items if r.error is None and r.stage_ms]
+    if not ok:
+        return []
+    lines = ["| stage | p50 | p95 |", "|---|---|---|"]
+    for stage in STAGES:
+        d = distribution([float(r.stage_ms.get(stage, 0)) for r in ok])
+        lines.append(f"| {stage} | {d.p50 or 0:,.0f} ms | {d.p95 or 0:,.0f} ms |")
+    fallbacks = [r.id for r in ok if r.rerank_fallback]
+    listed = f" ({', '.join(fallbacks)})" if fallbacks else ""
+    lines += ["", f"Reranker fallbacks (RRF order used): {len(fallbacks)}{listed}"]
+    return lines
+
+
 def failures(items: Sequence[ItemResult]) -> dict[str, list[ItemResult]]:
     """Items grouped by what went wrong, for error analysis."""
     out: dict[str, list[ItemResult]] = {
@@ -280,6 +299,8 @@ def render_markdown(report: EvalReport, gates_section: Sequence[str] = ()) -> st
         *_cost_latency(report),
         "",
     ]
+    if stage_lines := _stage_latency(report):
+        out += ["### Latency by stage", "", *stage_lines, ""]
     if gates_section:
         out += [*gates_section, ""]
     if report.injection:

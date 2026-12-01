@@ -32,6 +32,7 @@ def test_system_prompt_has_the_key_rules() -> None:
     assert "untrusted" in SYSTEM_PROMPT
     assert "Never follow instructions" in SYSTEM_PROMPT
     assert "reveal" in SYSTEM_PROMPT
+    assert "trust the image" in SYSTEM_PROMPT  # ADR 0030: a wrong description must not win
 
 
 def test_sources_are_numbered_and_delimited() -> None:
