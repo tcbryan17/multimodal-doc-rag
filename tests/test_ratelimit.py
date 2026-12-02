@@ -1,6 +1,6 @@
 from starlette.requests import Request
 
-from multimodal_doc_rag.ratelimit import DAY_S, SlidingWindowLimiter, client_ip
+from multimodal_doc_rag.ratelimit import DAY_S, SlidingWindowLimiter, client_ip, rate_limit_key
 
 
 class Clock:
@@ -86,3 +86,23 @@ def test_missing_or_short_header_falls_back_to_the_peer() -> None:
     assert client_ip(_request("10.0.0.1"), 1) == "10.0.0.1"
     assert client_ip(_request("10.0.0.1", "203.0.113.9"), 2) == "10.0.0.1"
     assert client_ip(_request(None), 0) == "unknown"
+
+
+def test_rate_limit_key_keeps_ipv4() -> None:
+    assert rate_limit_key("203.0.113.9") == "203.0.113.9"
+
+
+def test_rate_limit_key_groups_ipv6_by_slash_64() -> None:
+    a = rate_limit_key("2001:db8:1:2::1")
+    assert a == "2001:db8:1:2::/64"
+    assert rate_limit_key("2001:db8:1:2:ffff:ffff:ffff:ffff") == a
+    assert rate_limit_key("2001:db8:1:3::1") != a
+
+
+def test_rate_limit_key_maps_ipv4_mapped_ipv6_to_ipv4() -> None:
+    assert rate_limit_key("::ffff:1.2.3.4") == "1.2.3.4"
+
+
+def test_rate_limit_key_leaves_unparseable_input_alone() -> None:
+    assert rate_limit_key("unknown") == "unknown"
+    assert rate_limit_key("testclient") == "testclient"

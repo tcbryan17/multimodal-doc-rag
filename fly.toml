@@ -1,7 +1,8 @@
 # Fly.io configuration for the API (ADR 0021 hosting, ADR 0023 hardening).
 #
-# Deploy with `flyctl deploy --app <your-app-name>`. The app name is left out on purpose, so
-# this file works for whichever app the owner creates. Secrets (DATABASE_URL,
+# Deploy with `flyctl deploy --app <your-app-name> --ha=false`. Without the flag a first deploy
+# can create two machines, and the spend cap and rate limits are kept in memory per machine.
+# The app name is left out on purpose, so this file works for whichever app the owner creates. Secrets (DATABASE_URL,
 # OPENROUTER_API_KEY, STATS_TOKEN) go in with `flyctl secrets set`, never in this file.
 
 [build]
