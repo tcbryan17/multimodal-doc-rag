@@ -128,14 +128,16 @@ def test_guide_has_the_six_sections_in_order(guide: Path) -> None:
 
 
 @pytest.mark.parametrize("guide", GUIDES, ids=lambda g: g.name)
-def test_interview_questions_are_left_for_the_owner(guide: Path) -> None:
-    """Each question is followed by a blank `**Your answer:**` line, and nothing is written
-    after the last one: the owner writes the answers."""
+def test_every_interview_question_has_an_answer(guide: Path) -> None:
+    """Each question is followed by a `**Your answer:**` line with a written answer.
+
+    The owner decided on 2026-12-02 that Claude fills the answers in for this repo (they were
+    drafted by Claude and the owner reviews them before interviews)."""
     text = guide.read_text(encoding="utf-8")
     questions = text.split("## Interview questions", 1)[1]
     numbered = re.findall(r"^\d+\. ", questions, flags=re.MULTILINE)
     assert 4 <= len(numbered) <= 5
     assert questions.count("**Your answer:**") == len(numbered)
-    assert questions.rstrip().endswith("**Your answer:**")
     for block in re.split(r"^\d+\. ", questions, flags=re.MULTILINE)[1:]:
-        assert re.search(r"\n\n\*\*Your answer:\*\*\s*$", block), block
+        answer = block.split("**Your answer:**", 1)[1].strip()
+        assert len(answer) > 100, block

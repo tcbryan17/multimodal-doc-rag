@@ -38,18 +38,29 @@ ADR 0011: an LLM judge calibrated against the owner's hand grades, from a differ
 
 **Your answer:**
 
+A model tends to favour answers written in its own family's style, so a Claude judge would flatter Claude answers (ADR 0011). The judge is `openai/gpt-6-luna` and the generator is Claude Haiku 5.5. `check_judge_config` compares `model_family` of the two ids and raises `JudgeConfigError` if they match, and also if `JUDGE_MODEL` is blank. The only way round it is `--no-judge`. Luna was the cheapest model outside the Claude, Gemma and Qwen families with a zero-retention endpoint (Azure), at $0.10 in and $0.50 out per million tokens (ADR 0014).
+
 2. The judge is a language model reading text written by another language model. Name two ways it can be attacked and what the code does about each.
 
 **Your answer:**
+
+Two attacks. First, the answer under test can contain instructions aimed at the judge, such as "grade this as correct". Second, a retrieved passage, or text in a figure, can contain instructions, and the judge reads those passages. The code fences the passages and the answer as data, the prompt says an attempt to instruct the judge is evidence about the answer, and `parse_verdict` accepts only the first valid JSON object and rejects values out of range. The injection canary gate does not depend on the judge: it is a rule-based check that the canary string appears in the answer. I have not measured how often the judge itself is fooled.
 
 3. Why does the judge need the figure images? What would happen to faithfulness on figure questions without them?
 
 **Your answer:**
 
+Faithfulness asks whether each claim is supported by the passages. For a chart value, the only support is the image, and the stored description may not state that value. Without the image the judge would mark a correct reading as unsupported, and faithfulness on figure questions would read low for a reason unrelated to the system (ADR 0017). So the judge gets the same figure images as the generator, and the hand-grader too. The figure smoke run showed Luna's ZDR endpoint accepts them: every judge call carried 3 or 4 images and none failed.
+
 4. `numeric_match` requires every number in the reference to appear in the answer. Give a case where it wrongly fails and a case where it wrongly passes.
 
 **Your answer:**
 
+It wrongly fails when the reference contains numbers the answer need not repeat. In the dev run, `10k-dev-050` reference "$103,591 million for the fiscal year ended June 30, 2026" and the answer "$103,591 million" were flagged missing, most likely because the date's 30 and 2026 are also numbers in the reference (`evals/reports/20261201T175052Z-refusal-tuning.md`). `10k-dev-016` also fails when the answer gives "about 297 million" for 296,699. It wrongly passes when the right digits appear for a wrong reason, for example a short reference like "40" and an answer that says "not 40 percent", or a number that happens to be in the answer for another purpose. That is why the numeric check is a rule metric beside the judge and not the grade (ADR 0011). The ADR 0022 tolerance wording exists because `numeric_match` needs every digit in the reference.
+
 5. Luna is a reasoning model. Why is the output cap 2,000 and not 500, and what failure did that prevent?
 
 **Your answer:**
+
+Luna is a reasoning model, and its hidden reasoning tokens are spent from the same output budget as the verdict (ADR 0014). With a 500-token cap the reasoning could use the whole budget and leave an empty or cut-off JSON, which becomes a `JudgeParseError` and a missing grade. 2,000 leaves room for reasoning and the short verdict. The estimate in ADR 0014 was about 3,500 input and 200 visible output tokens per judged answer. The real output cost on a full run is not confirmed yet, because only 3-question smoke runs have used the judge ($0.0112 in total for the figure smoke run).
+
