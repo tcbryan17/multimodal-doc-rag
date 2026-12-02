@@ -67,5 +67,6 @@ HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
 # `sh -c` so $PORT is expanded; `exec` replaces the shell with uvicorn so it receives stop
 # signals (SIGTERM) directly and shuts down cleanly. Hosts usually set PORT; locally it
 # defaults to 8000. 0.0.0.0 = listen on all interfaces INSIDE the container (required for
-# a published port to reach it).
-CMD ["sh", "-c", "exec uvicorn multimodal_doc_rag.api:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# a published port to reach it). --no-access-log: uvicorn's access log prints the peer
+# address of every request; we keep visitor IPs out of application logs (ADR 0031).
+CMD ["sh", "-c", "exec uvicorn multimodal_doc_rag.api:app --host 0.0.0.0 --port ${PORT:-8000} --no-access-log"]

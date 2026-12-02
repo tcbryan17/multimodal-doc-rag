@@ -75,7 +75,7 @@ Test paths are under `tests/`; `file.py::name` means a test function in that fil
 | C36 | Release needs every gate to pass on enough evidence from one system; missing evidence blocks | all | Manage | `scripts/release_check.py`, `evals/gates.py` | `test_evals_gates.py` (`test_release_check_*`) | tooling implemented; **never run on real evidence** |
 | C37 | Deployment runs `release_check.py` as a required CI step and refuses to ship on a non-zero exit | all | Manage | scaffolding ready on branch `deploy-ops-scaffolding`: `.github/workflows/deploy.yml` (manual; checks, then `release_check.py`, deploy step disabled) | `tests/test_deploy_workflow.py` (text checks only; the workflow has never run) | **planned** (deployment); stays planned until deployed |
 
-## 7. Pre-deploy security review (ADR 0023)
+## 7. Pre-deploy security review (ADR 0023) and governance review (ADR 0031)
 
 | # | Control | OWASP 2026 | NIST | Enforced in | Proven by | Status |
 |---|---|---|---|---|---|---|
@@ -85,6 +85,9 @@ Test paths are under `tests/`; `file.py::name` means a test function in that fil
 | C41 | CI supply chain: every action pinned to a commit SHA, read-only job token, no token left in `.git/config`, Dependabot updates for Python, Actions and Docker | LLM04 | Govern | `.github/workflows/*.yml`, `.github/dependabot.yml` | `test_deploy_workflow.py::test_every_action_is_pinned_to_a_commit_sha`, `::test_ci_token_is_read_only` | implemented |
 | C42 | Repository protections: ruleset on `main` (pull request + passing CI, no force push or deletion), secret scanning with push protection, Dependabot alerts and security fixes, private vulnerability reporting (`SECURITY.md`) | LLM04 | Govern | GitHub settings (outside the code) | `SECURITY.md`; settings checked 2026-11-15 | implemented (not testable in code) |
 | C43 | The live spend cap can't be reset by idling: one machine always runs, and production uses its own OpenRouter key with its own small credit limit | LLM06 | Manage | `fly.toml` (`auto_stop_machines = "off"`, `min_machines_running = 1`), OpenRouter account | `docs/deployment.md` (Secrets) | **planned** (owner creates the production key) |
+
+| C44 | Every successful `/ask` response carries `X-AI-Generated: true` (EU AI Act Art. 50(2) machine-readable marking), including refusals; CORS exposes the header to the site; the body shape is unchanged | LLM07 Misinformation | Govern | `api.py` (`AI_GENERATED_HEADER`, `ask`, `install_cors`) | `test_api_hardening.py::test_ask_marks_generated_text_with_a_header`, `::test_idk_answers_are_marked_too`, `::test_error_replies_are_not_marked`, `::test_cors_exposes_the_ai_marking_header_to_the_site` | implemented (code; the site's own AI notice is C15) |
+| C45 | Visitor addresses stay out of application logs: uvicorn starts with `--no-access-log`, and the only app log line holds latency, citation count and an idk flag | LLM02 | Govern | `Dockerfile` (`CMD`), `api.py` | `test_api_hardening.py::test_dockerfile_starts_uvicorn_without_the_access_log`, `::test_question_text_is_never_logged` | implemented (code; the platform's own logs are not covered) |
 
 ## Code ready on `main` (not deployed)
 

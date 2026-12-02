@@ -3,9 +3,10 @@ no database."""
 
 import logging
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
-from fastapi import FastAPI
+from fastapi import FastAPI, Response
 from fastapi.testclient import TestClient
 from pydantic import SecretStr, ValidationError
 
@@ -390,3 +391,49 @@ def test_exhausted_connection_pool_is_a_fast_503(client: TestClient) -> None:
     r = client.get("/figures/1.png")
     assert r.status_code == 503
     assert r.headers["retry-after"] == "5"
+
+
+# --- Art. 50(2) marking and log minimisation (ADR 0031) ---------------------------------
+
+
+def test_ask_marks_generated_text_with_a_header(client: TestClient) -> None:
+    _use(FakePipeline())
+    r = client.post("/ask", json={"question": "q"})
+    assert r.status_code == 200
+    assert r.headers["x-ai-generated"] == "true"
+    assert set(r.json()) <= {"answer", "citations", "trace", "figures"}  # body shape unchanged
+
+
+def test_idk_answers_are_marked_too(client: TestClient) -> None:
+    _use(FakePipeline(answer=IDK))
+    r = client.post("/ask", json={"question": "q"})
+    assert r.headers["x-ai-generated"] == "true"
+
+
+def test_error_replies_are_not_marked(client: TestClient) -> None:
+    _use(FakePipeline())
+    r = client.post("/ask", json={"question": ""})
+    assert r.status_code == 422
+    assert "x-ai-generated" not in r.headers
+
+
+def test_cors_exposes_the_ai_marking_header_to_the_site() -> None:
+    target = api.create_app(api_docs=False)
+
+    @target.post("/ask")
+    def _ask(response: Response) -> dict[str, str]:
+        response.headers[api.AI_GENERATED_HEADER] = "true"
+        return {"ok": "1"}
+
+    install_cors(target, [SITE])
+    r = TestClient(target).post("/ask", headers={"Origin": SITE})
+    exposed = {h.strip().lower() for h in r.headers["access-control-expose-headers"].split(",")}
+    assert {"x-ai-generated", "retry-after"} <= exposed
+
+
+def test_dockerfile_starts_uvicorn_without_the_access_log() -> None:
+    text = (Path(__file__).parent.parent / "Dockerfile").read_text()
+    cmd = [ln for ln in text.splitlines() if ln.startswith("CMD ")]
+    assert len(cmd) == 1
+    assert "uvicorn" in cmd[0]
+    assert "--no-access-log" in cmd[0]

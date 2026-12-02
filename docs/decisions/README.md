@@ -62,3 +62,4 @@ What this makes easier or harder later, and what would make us revisit it.
 | [0028](0028-judge-grades-against-the-question.md) | The judge grades against what the question asks, not the whole reference; prompt fixed before the baseline | Accepted |
 | [0029](0029-agreement-statistics.md) | Weighted kappa and a bootstrap interval reported beside the calibration gate | Accepted |
 | [0030](0030-extra-heldout-unanswerables.md) | Two hand-added unanswerable held-out items per corpus, so rejecting some does not block the release | Accepted |
+| [0031](0031-ai-marking-header-and-no-access-log.md) | Art. 50(2) marking with an `X-AI-Generated` header on every `/ask` 200; uvicorn access log off | Accepted |

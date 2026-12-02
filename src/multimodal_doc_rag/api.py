@@ -40,6 +40,9 @@ from multimodal_doc_rag.stats import Stats
 
 log = logging.getLogger("multimodal_doc_rag.api")
 
+# EU AI Act Art. 50(2) machine-readable marking of generated text (ADR 0031, control C44).
+AI_GENERATED_HEADER = "X-AI-Generated"
+
 
 @dataclass
 class Ops:
@@ -219,7 +222,8 @@ def install_cors(target: FastAPI, origins: list[str]) -> None:
 
     No origins = add nothing, so a default deployment sends no CORS headers. GET and POST
     only (that is all the API has), no credentials (we use no cookies), and `Retry-After`
-    is exposed so the site's JavaScript can tell a visitor when to try again. Added after
+    and `X-AI-Generated` (ADR 0031) are exposed so the site's JavaScript can tell a visitor
+    when to try again and can read the AI marking. Added after
     the counting middleware, so it wraps it: even 429 and 503 replies carry CORS headers,
     otherwise the browser would hide them behind an opaque network error.
     """
@@ -230,7 +234,7 @@ def install_cors(target: FastAPI, origins: list[str]) -> None:
         allow_origins=origins,
         allow_methods=["GET", "POST"],
         allow_headers=["Content-Type"],
-        expose_headers=["Retry-After"],
+        expose_headers=["Retry-After", AI_GENERATED_HEADER],
         allow_credentials=False,
         max_age=600,
     )
@@ -382,21 +386,23 @@ def health() -> dict[str, str]:
 )
 def ask(
     request: AskRequest,
+    response: Response,
     pipeline: Pipeline = Depends(get_pipeline),  # noqa: B008
 ) -> AskResponse:
+    # Art. 50(2) marking (ADR 0031): a header, because the body shape is a contract with the
+    # site. Set on every 200, including refusals the pipeline writes without a model call.
+    response.headers[AI_GENERATED_HEADER] = "true"
     t0 = time.perf_counter()
-    response = pipeline.ask(request)
+    result = pipeline.ask(request)
     latency_ms = int((time.perf_counter() - t0) * 1000)
-    is_idk = response.answer.strip() == IDK
+    is_idk = result.answer.strip() == IDK
     ops.stats.incr("asks")
     ops.stats.incr("ask_latency_ms_total", latency_ms)
     if is_idk:
         ops.stats.incr("idk_answers")
     # C20 (owner's decision, ADR 0021): log only counts and latency, never what was asked.
-    log.info(
-        "ask ok latency_ms=%d citations=%d idk=%s", latency_ms, len(response.citations), is_idk
-    )
-    return response
+    log.info("ask ok latency_ms=%d citations=%d idk=%s", latency_ms, len(result.citations), is_idk)
+    return result
 
 
 @app.get("/stats")
