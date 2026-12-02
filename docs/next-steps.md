@@ -130,19 +130,15 @@ The indirect margin is thin.
 ## Then
 
 1. **Held-out final run and release check** (step 18). Run the held-out split once with `--i-know-this-is-heldout`, then `release_check.py`. Commit the verdict, pass or fail. Then write the system card.
-2. **Deploy to Fly.io + Neon** (step 19). Follow `docs/deployment.md`, including its "Security settings" section.
-   - **Owner:** create the Fly app and the Neon project.
-   - **Neon versions (checked 2026-12-01):** Neon supports Postgres 18 and makes it the default for new projects. pgvector 0.8.1 is confirmed on Postgres 18; local is 0.8.7. Check the current version on Neon's extensions page when creating the project.
-   - **Database:** `pg_dump`/`pg_restore` the local database to Neon. There is no re-ingest.
-   - **Read-only role:** create it from `docker/roles/readonly_role.sql`. The API's `DATABASE_URL` uses this role.
+2. **Deploy to Fly.io + Neon** (step 19). Follow `docs/deployment.md` ("What is left, in order"); the workflow and script are already written.
+   - **Owner:** create the Fly app and the Neon project (Neon supports Postgres 18 and pgvector 0.8; check versions when creating).
+   - **Owner, repository settings:** variable `FLY_APP_NAME`; secrets `FLY_API_TOKEN` (an app-scoped deploy token) and `RELEASE_CHECK_DATABASE_URL` (read-only Neon URL); optional required reviewers on the `production` environment.
+   - **Owner, once:** fill `FLYCTL_VERSION` and `FLYCTL_SHA256` in the "Install flyctl" step of `deploy.yml` from the flyctl release page. The step fails closed until you do.
    - **Production OpenRouter key:** a **separate key** with its own small credit limit (C43). The in-app daily cap lives in memory, so this key's limit is the hard ceiling.
-   - **Fly secrets** (`flyctl secrets set`):
-     - `DATABASE_URL`, the read-only URL;
-     - `OPENROUTER_API_KEY`, the **production** key;
-     - optionally `STATS_TOKEN`.
+   - **Database:** `scripts/copy_db_to_neon.sh` (`--dry-run` first, `TARGET_DATABASE_URL` in the environment) dumps, restores, creates the read-only role and checks row counts. No re-ingest.
+   - **Fly secrets** (`flyctl secrets set`): `DATABASE_URL` (the read-only URL), `OPENROUTER_API_KEY` (the **production** key), optionally `STATS_TOKEN`.
    - **Already in `fly.toml`:** `CORS_ALLOW_ORIGINS`, `TRUSTED_PROXY_HOPS=1`, `API_DOCS=false`, the always-on machine and the concurrency limit.
-   - **GitHub secrets:** `FLY_API_TOKEN` and `RELEASE_CHECK_DATABASE_URL`.
-   - **Deploy workflow:** replace the `if: false` placeholder in `.github/workflows/deploy.yml` with `flyctl deploy --app <name>`. Pin any new action to a commit SHA: a test enforces it, and the repo only allows GitHub-owned actions plus `astral-sh/setup-uv`.
+   - **Run the Deploy gate workflow:** release check, then flyctl deploy, then the `/health` smoke test.
    - **After the first deploy:** run the per-visitor rate-limit check in `docs/deployment.md`.
    - **Site:** set `links.api` in the site's `projects.js`. That turns on the ask box.
 
