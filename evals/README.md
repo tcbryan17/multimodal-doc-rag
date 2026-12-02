@@ -101,6 +101,11 @@ runner refuses a same-family judge. `--no-judge` skips judging.
 Every run is capped by `--budget` (default `EVAL_BUDGET_USD`). If the cap trips, the run
 stops and still writes a partial report that says it was cut short.
 
+Every report also says whether the reranker fell back to RRF order (ADR 0026): each question
+records `rerank_fell_back` (`null` when reranking is off or in older reports), and the markdown
+shows "Reranker fell back: N of M questions". If N is above 0 it lists the question ids and warns
+that the refusal floor (ADR 0025) was skipped for them; such a run is not a clean baseline.
+
 ## Reviewing a draft
 
 Recall and citation accuracy are only as good as the gold pages, so most of the review is about
@@ -111,6 +116,15 @@ pages, not wording.
 - **Add every other page that also answers it.** 10-K figures repeat across MD&A, the
   financial statements and the notes; handbook concepts repeat between the glossary and a
   chapter. A missing page turns a correct retrieval into a recorded miss.
+- **Include the pages next door when the explanation runs across a page break** (ADR 0030).
+  Concept answers often start on one page and finish on the next, or draw on the previous
+  page. The dev baseline's citation accuracy was 0.78 (FAA) and 0.90 (10-K), mostly because
+  answers correctly cited such pages that the gold set left out. The test for each page: does
+  its own text state a key fact of the reference answer? If yes, list it. If it only relates
+  to the topic, don't. Check the page before and after every gold page.
+- **If the question could match more than one figure or table, name the one you mean**
+  (ADR 0030). The handbook has two 2,400 lb takeoff-distance tables; `faa-dev-049` was
+  answered from the wrong one until its question named Figure 12-9.
 - **Gold pages are typed as `doc:page_idx:label`, and `page_idx` is NOT the printed label.**
   `page_idx` is the 0-based position in the file, and metrics compare by it. Microsoft's printed
   page 80 is idx 79; J&J's printed 43 is idx 47. Nothing checks that the two agree, so look the

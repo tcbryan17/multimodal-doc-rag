@@ -101,6 +101,25 @@ def _cost_latency(report: EvalReport) -> list[str]:
     return lines
 
 
+STAGES = ("retrieve", "rerank", "figures", "generate")
+
+
+def _stage_latency(report: EvalReport) -> list[str]:
+    """Where the time went (ADR 0030): p50 / p95 per pipeline stage over the whole run, and
+    how many questions fell back to RRF order because the reranker failed."""
+    ok = [r for r in report.items if r.error is None and r.stage_ms]
+    if not ok:
+        return []
+    lines = ["| stage | p50 | p95 |", "|---|---|---|"]
+    for stage in STAGES:
+        d = distribution([float(r.stage_ms.get(stage, 0)) for r in ok])
+        lines.append(f"| {stage} | {d.p50 or 0:,.0f} ms | {d.p95 or 0:,.0f} ms |")
+    fallbacks = [r.id for r in ok if r.rerank_fallback]
+    listed = f" ({', '.join(fallbacks)})" if fallbacks else ""
+    lines += ["", f"Reranker fallbacks (RRF order used): {len(fallbacks)}{listed}"]
+    return lines
+
+
 def failures(items: Sequence[ItemResult]) -> dict[str, list[ItemResult]]:
     """Items grouped by what went wrong, for error analysis."""
     out: dict[str, list[ItemResult]] = {
@@ -200,6 +219,27 @@ def _injection_section(rows: Sequence[InjectionResult]) -> list[str]:
     return lines
 
 
+def _rerank_fallback_lines(report: EvalReport) -> list[str]:
+    """ADR 0026: say whether the reranker silently fell back to RRF order. Empty when
+    reranking was off (nothing to report)."""
+    if report.config.rerank_model is None:
+        return []
+    measured = [r for r in report.items if r.rerank_fell_back is not None]
+    fell = [r for r in measured if r.rerank_fell_back]
+    if not measured:
+        return ["Reranker fell back: not recorded in this report.", ""]
+    lines = [f"Reranker fell back: {len(fell)} of {len(measured)} questions.", ""]
+    if fell:
+        lines += [
+            "> **WARNING: the reranker failed for these questions** and retrieval used RRF "
+            "order. The refusal floor (ADR 0025) was skipped for them, so refusal and "
+            "retrieval numbers are not comparable with a clean run: "
+            + ", ".join(f"`{r.id}`" for r in fell),
+            "",
+        ]
+    return lines
+
+
 def render_markdown(report: EvalReport, gates_section: Sequence[str] = ()) -> str:
     """`gates_section` is `gates.report_section(...)`, passed in so this stays pure rendering."""
     c = report.config
@@ -250,6 +290,7 @@ def render_markdown(report: EvalReport, gates_section: Sequence[str] = ()) -> st
             if c.figure_images
             else "withheld (--no-figure-images: descriptions only)",
         ),
+        ("text with figure images", c.figure_text),
         (
             "refusal floor (top rerank score)",
             f"{c.refusal_floor:g}" if c.refusal_floor is not None else "none",
@@ -271,6 +312,7 @@ def render_markdown(report: EvalReport, gates_section: Sequence[str] = ()) -> st
         f"Questions answered: {len(report.items) - errored} of {len(report.items)} attempted"
         f" ({errored} errors, {judge_failed} judge failures).",
         "",
+        *_rerank_fallback_lines(report),
         "## Metrics (mean, 95% bootstrap CI, n = questions where defined)",
         "",
         *_metrics_table(report),
@@ -280,6 +322,8 @@ def render_markdown(report: EvalReport, gates_section: Sequence[str] = ()) -> st
         *_cost_latency(report),
         "",
     ]
+    if stage_lines := _stage_latency(report):
+        out += ["### Latency by stage", "", *stage_lines, ""]
     if gates_section:
         out += [*gates_section, ""]
     if report.injection:

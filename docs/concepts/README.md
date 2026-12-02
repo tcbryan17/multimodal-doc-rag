@@ -2,7 +2,7 @@
 
 These are the ideas this project is built on. Toby owns them. He has to understand each one and defend it in an interview, so each has a study guide here.
 
-The rule for agents: write boilerplate only, and never rewrite concept code. Any new concept code starts as a `TODO(human)` stub that lists the options and trade-offs. Toby chooses and types the real thing. Each guide ends with interview questions and a blank `**Your answer:**` line. Toby fills those in himself.
+The rule for agents: write boilerplate only, and never rewrite concept code. Any new concept code starts as a `TODO(human)` stub that lists the options and trade-offs. Toby chooses and types the real thing. Each guide ends with interview questions and a `**Your answer:**` line. On 2026-12-02 Toby decided that, for this repo only (it mirrors something he already built at work), Claude fills everything in. So the answers to all 65 questions (5 per guide) were drafted by Claude on 2026-12-02 at the owner's request, in his voice, from the code, ADRs and reports in this repo. Toby should read and correct them before any interview. Where something is unmeasured, the answer says so and says how it would be measured.
 
 A guide marked "gap: stub" covers a concept where the repo is missing something. An agent has left a stub file in the repo for it. The stub is not the answer, it is a place to start.
 

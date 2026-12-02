@@ -47,18 +47,29 @@ ADR 0016: NIST AI RMF with the Generative AI Profile for structure, OWASP LLM To
 
 **Your answer:**
 
+If I pick the bar after seeing the result, any number passes by construction. A threshold of 0.80 chosen after seeing 0.83 is a description of the result, not a test. I wrote the thresholds on 2026-11-09, before the gold set existed or any eval ran, and `tests/test_evals_gates.py` pins every value, so changing one needs a superseding ADR (ADR 0016). This has a real cost, and I can show it: the dev rule-metric run has citation accuracy at 0.89 for 10-K and 0.79 for FAA, both below the 0.90 gate (`evals/reports/20261201T175052Z-refusal-tuning.md`). I do not lower the gate. I look at the failures instead; the weakest group is concept questions at 0.68 to 0.72, and these gates bind only on the held-out run.
+
 2. Why does missing evidence block release instead of counting as a pass or a skip?
 
 **Your answer:**
+
+A gate with no data has not been passed. If missing evidence counted as a pass or a skip, a run that never measured faithfulness could ship, and the easiest way to get a green check would be to not measure. So `check_eval` returns "not measured", `release_ready` treats it like a failure, and `scripts/release_check.py` exits non-zero. ADR 0017 extends this to sample size: a gate that passes on four hand grades is half a criterion, so the `[evidence]` table sets minimums such as 25 hand grades. Today the check would exit non-zero, because no held-out run, calibration or injection run exists.
 
 3. With about 2 unanswerable held-out questions per corpus, why is the abstention gate pooled, and what is the cost of that choice?
 
 **Your answer:**
 
+Held-out has about 2 unanswerable questions per corpus and the minimum is 3 pooled, so per-corpus rates would be 0, 0.5 or 1 and meaningless. Pooling gives 4 items. The cost: a corpus can fail while the pooled number passes, and at 4 items one miss is 0.75, below the 0.80 gate, so I effectively need all 4 refused. It also means rejecting 2 of the 4 during review blocks the release, which is why ADR 0018 proposes over-drafting extra unanswerables, an open decision in `docs/next-steps.md`. On dev, all 11 unanswerable questions were refused.
+
 4. Walk through what `CostMeter.record` does for a response with no `usage.cost`. Why charge a flat amount when the model is unknown?
 
 **Your answer:**
 
+`record` charges, in order: the cost OpenRouter reported in `usage.cost`; else the call's prompt and completion tokens times the model's price in the price table; else the flat `unpriced_call_usd`, $0.005, and counts it as unpriced. A flat amount is pessimistic on purpose: over-counting only stops a run early, while under-counting could spend real money, and a cap that sums only reported costs would silently never trip when a response lacked a cost. `check` runs before each request, so a run can overshoot by at most one call. In the dev run, all 350 calls reported a cost, so none used the fallback.
+
 5. The live daily cap lives in memory. Describe how an abuser could spend it more than once a day, and what bounds the damage.
 
 **Your answer:**
+
+The `DailyCostMeter` and the per-IP rate limiter are in process memory, so a restart (a deploy, a crash or a Fly machine replacement) forgets today's spend and everyone's counts, and a second instance would have its own copy. An abuser who can trigger restarts, or hit several instances, could spend the cap more than once a day, and rotating IPv6 addresses gets round per-IP limits (though not the spend cap). What bounds the damage: a daily cap, $1.00 by default, that fails closed; `fly.toml` keeps one machine always on; request size and concurrency limits (ADR 0023); and the production OpenRouter key's own credit limit, which is the hard backstop. So the worst case is about one cap per restart, bounded by that credit limit.
+

@@ -93,6 +93,18 @@ def _retrieved(run: PipelineRun) -> list[RetrievedPassage]:
     ]
 
 
+# The detail the pipeline writes on its "rerank" trace step when the reranker raised and it
+# fell back to RRF order (pipeline.py `_rerank`). A test pins it against the real pipeline code.
+RERANK_FALLBACK_PREFIX = "rerank skipped"
+
+
+def reranker_fell_back(run: PipelineRun) -> bool:
+    return any(
+        s.step == "rerank" and s.detail.startswith(RERANK_FALLBACK_PREFIX)
+        for s in run.response.trace
+    )
+
+
 def evaluate_item(
     item: GoldItem,
     pipeline: Runnable,
@@ -101,6 +113,7 @@ def evaluate_item(
     recall_k: int = 5,
     *,
     corpus_filter: bool = False,
+    rerank: bool = True,
 ) -> ItemResult:
     """Answer one gold question and score it. Raises only BudgetExceededError.
 
@@ -138,7 +151,12 @@ def evaluate_item(
     result.answer = answer
     result.citations = run.response.citations
     result.cited_chunk_ids = list(run.cited_chunk_ids)
+    result.rerank_fell_back = reranker_fell_back(run) if rerank else None
     result.retrieved = _retrieved(run)
+    result.stage_ms = {t.step: t.ms for t in run.response.trace}
+    result.rerank_fallback = any(
+        t.step == "rerank" and t.detail.startswith("rerank skipped") for t in run.response.trace
+    )
     result.metrics = item_metrics(item, answer, run.passages, run.cited_chunk_ids, recall_k)
     # Report-only rank metrics (ADR 0027), at the same k as recall. None for unanswerable
     # items, which have no gold pages to find.
@@ -236,6 +254,7 @@ def run_eval(
                     meter,
                     config.recall_k,
                     corpus_filter=config.corpus_filter,
+                    rerank=config.rerank_model is not None,
                 )
             )
         for n, inj in enumerate(injection_items, start=1):

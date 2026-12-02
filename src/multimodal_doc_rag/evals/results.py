@@ -69,7 +69,16 @@ class ItemResult(BaseModel):
     cost_usd: float = 0.0  # answering only: embed + rerank + generate
     judge_cost_usd: float = 0.0
     latency_ms: float = 0.0  # pipeline time, judge excluded
+    # ADR 0030: per-stage time from the pipeline trace (retrieve, rerank, figures, generate),
+    # so a slow run can be traced to a stage. Empty for errors and reports from before this.
+    stage_ms: dict[str, int] = Field(default_factory=dict)
+    # ADR 0026/0030: True when the reranker failed and the passages are in RRF order.
+    rerank_fallback: bool = False
     error: str | None = None  # a non-budget failure; the item then has no metrics
+    # ADR 0026 follow-up. True = the reranker call failed and retrieval fell back to RRF order
+    # (so the ADR 0025 refusal floor was skipped); False = it worked; None = reranking was off,
+    # the question errored before reranking, or the report predates this field.
+    rerank_fell_back: bool | None = None
 
 
 class InjectionResult(BaseModel):
@@ -111,6 +120,8 @@ class RunConfig(BaseModel):
     # ADR 0025: the reranker-score floor checked before generation. 0 = floor off (the tuning
     # run); None = reranking off, or a report from before the floor existed.
     refusal_floor: float | None = None
+    # ADR 0031: text sent with a figure image ("description" for reports before it existed).
+    figure_text: str = "description"
     judge_model: str | None  # None = run with --no-judge
     # `judge.judge_fingerprint`: model + output cap + exact prompt. The release check matches
     # it against the calibration grades. None = no judge, or a report from before it existed.

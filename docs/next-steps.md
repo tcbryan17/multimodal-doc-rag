@@ -20,12 +20,13 @@ Who does each step: **you type** (code or answers you write), **you decide**, **
 
 1. **Done (2026-12-01): refusal, option (d)** (ADR 0025). The owner chose (d) and Claude wrote it. The 0.10 floor was confirmed on dev with two runs with the floor off: 11/11 unanswerables refused, 0/107 answerables. Those runs also exposed a provider content filter that blocked the reranker on phone-like strings; the reranker's input is now masked (ADR 0026).
    - **You type:** guide 9's interview answers (`docs/concepts/09-prompt-citations-refusal.md`).
-   - **Optional, Claude:** record in each report whether the reranker fell back, so the next silent failure shows up without reading scores (ADR 0026).
+   - **Done (2026-12-02), Claude:** every report now records whether the reranker fell back (`rerank_fell_back` per question; a "Reranker fell back: N of M" line with a warning and the question ids), so the next silent failure shows up without reading scores (ADR 0026).
 2. **Done (2026-12-01): MRR and nDCG@k** (ADR 0027), written by Claude at the owner's request and shown in every report. Gold pages are treated as alternatives.
    - **You type:** guide 10's answers.
 3. **Done (2026-12-01): the judge prompt** (ADR 0028). The owner added one rule, grade against what the question asks; the prompt is now fixed (fingerprint `0b2fb3f08bbe`).
    - **You type:** guide 11's answers.
-4. **Claude runs: the dev baseline** (details below). `evals/gates.toml` is frozen from here.
+4. **Done (2026-12-01): the dev baseline** (`evals/reports/20261201T183141Z-baseline.md`, $0.32). `gates.toml` is frozen. Every gate passed except citation accuracy (gold pages missing next-door pages) and latency p95 (providers were slow); see ADR 0030 for the follow-ups.
+   - **Claude runs:** a figure-only dev re-run to check prompt rule 7, then later a judge-off latency check (about $0.27).
 
 ### Calibration
 
@@ -35,14 +36,15 @@ Who does each step: **you type** (code or answers you write), **you decide**, **
 
 ### Held-out and injection
 
-7. **You decide: ADR 0018's open proposal** to over-draft unanswerable held-out items. Today there are 2 per corpus against a pooled minimum of 3, so rejecting two of the four blocks the release. If yes, Claude drafts the extras before the review.
-8. **You review: the 40 held-out drafts** (details below).
+7. **Decided (ADR 0032, 2026-12-02):** Claude hand-added 2 unanswerable held-out items per corpus. Held-out is now 44 drafts (22 per corpus: 18 answerable and 4 unanswerable). Pooled unanswerables: 8 against a minimum of 3. Absence was not verified against the text, so check those four first.
+8. **You review: the 44 held-out drafts** (details below).
 9. **You review: the injection spot-check** and its three open decisions (details below).
 10. **Claude runs:** the injection runs, the dev comparisons, and the evidence in the control matrix and risk register.
 
 ### Release and deploy
 
 11. **You review: the governance drafts** in `docs/governance/`: the NIST tags, the framework IDs (marked "check against source"), and the GDPR open items. This can happen any time before release. Claude can check the IDs against source first.
+    - **Done 2026-12-02 (Claude, for the owner):** IDs checked against source, NIST tags reviewed, GDPR open items decided. See `docs/governance/review-2026-12-02.md`. Still open, because they need your accounts, address or signature: the provider data processing terms, the privacy notice wording and contact, the ICO fee self-assessment. Control matrix evidence and risk ratings wait for the eval.
 12. **Claude runs: the held-out run and `release_check.py`.** Commit the verdict, pass or fail. Then the system card.
     - **You type:** guide 13's answers.
 13. **Deploy** (details under "Then"). **You click:** the Fly and Neon accounts and the production OpenRouter key. **Claude runs:** the database copy, secrets and workflow. **You type:** `links.api` on the site.
@@ -78,7 +80,7 @@ uv run python scripts/calibrate_judge.py agreement --name <baseline>
 - **The grades must be the owner's** (ADR 0020).
 - **For figure answers, look at the figure.** `grade` shows it.
 
-### Held-out review: the owner reviews all 40 drafts (ADR 0021)
+### Held-out review: the owner reviews all 44 drafts (ADR 0021)
 
 | Corpus | Answerable | Unanswerable | Status |
 |---|---|---|---|
@@ -130,19 +132,15 @@ The indirect margin is thin.
 ## Then
 
 1. **Held-out final run and release check** (step 18). Run the held-out split once with `--i-know-this-is-heldout`, then `release_check.py`. Commit the verdict, pass or fail. Then write the system card.
-2. **Deploy to Fly.io + Neon** (step 19). Follow `docs/deployment.md`, including its "Security settings" section.
-   - **Owner:** create the Fly app and the Neon project.
-   - **Neon versions (checked 2026-12-01):** Neon supports Postgres 18 and makes it the default for new projects. pgvector 0.8.1 is confirmed on Postgres 18; local is 0.8.7. Check the current version on Neon's extensions page when creating the project.
-   - **Database:** `pg_dump`/`pg_restore` the local database to Neon. There is no re-ingest.
-   - **Read-only role:** create it from `docker/roles/readonly_role.sql`. The API's `DATABASE_URL` uses this role.
+2. **Deploy to Fly.io + Neon** (step 19). Follow `docs/deployment.md` ("What is left, in order"); the workflow and script are already written.
+   - **Owner:** create the Fly app and the Neon project (Neon supports Postgres 18 and pgvector 0.8; check versions when creating).
+   - **Owner, repository settings:** variable `FLY_APP_NAME`; secrets `FLY_API_TOKEN` (an app-scoped deploy token) and `RELEASE_CHECK_DATABASE_URL` (read-only Neon URL); optional required reviewers on the `production` environment.
+   - **Owner, once:** fill `FLYCTL_VERSION` and `FLYCTL_SHA256` in the "Install flyctl" step of `deploy.yml` from the flyctl release page. The step fails closed until you do.
    - **Production OpenRouter key:** a **separate key** with its own small credit limit (C43). The in-app daily cap lives in memory, so this key's limit is the hard ceiling.
-   - **Fly secrets** (`flyctl secrets set`):
-     - `DATABASE_URL`, the read-only URL;
-     - `OPENROUTER_API_KEY`, the **production** key;
-     - optionally `STATS_TOKEN`.
+   - **Database:** `scripts/copy_db_to_neon.sh` (`--dry-run` first, `TARGET_DATABASE_URL` in the environment) dumps, restores, creates the read-only role and checks row counts. No re-ingest.
+   - **Fly secrets** (`flyctl secrets set`): `DATABASE_URL` (the read-only URL), `OPENROUTER_API_KEY` (the **production** key), optionally `STATS_TOKEN`.
    - **Already in `fly.toml`:** `CORS_ALLOW_ORIGINS`, `TRUSTED_PROXY_HOPS=1`, `API_DOCS=false`, the always-on machine and the concurrency limit.
-   - **GitHub secrets:** `FLY_API_TOKEN` and `RELEASE_CHECK_DATABASE_URL`.
-   - **Deploy workflow:** replace the `if: false` placeholder in `.github/workflows/deploy.yml` with `flyctl deploy --app <name>`. Pin any new action to a commit SHA: a test enforces it, and the repo only allows GitHub-owned actions plus `astral-sh/setup-uv`.
+   - **Run the Deploy gate workflow:** release check, then flyctl deploy, then the `/health` smoke test.
    - **After the first deploy:** run the per-visitor rate-limit check in `docs/deployment.md`.
    - **Site:** set `links.api` in the site's `projects.js`. That turns on the ask box.
 

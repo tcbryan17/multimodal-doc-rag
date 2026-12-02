@@ -1,7 +1,8 @@
 # Deployment
 
 Nothing is deployed yet. This page lists what is already built, what is left, and the order
-to do it in. **Hosting is decided** ([ADR 0021](decisions/0021-deployment-hosting-logging-and-review-owners.md)):
+to do it in. The deploy workflow and the database copy script are now written; what remains
+is account steps only you can do. **Hosting is decided** ([ADR 0021](decisions/0021-deployment-hosting-logging-and-review-owners.md)):
 Fly.io runs the API container and Neon hosts Postgres + pgvector. The pieces below are still
 host-agnostic; the Fly-specific steps are written when the Fly app is created.
 
@@ -11,7 +12,8 @@ host-agnostic; the Fly-specific steps are written when the Fly app is created.
 |---|---|---|
 | API container image: multi-stage, pinned base, runs as a non-root user, `HEALTHCHECK` on `/health`, listens on `$PORT` (default 8000) | `Dockerfile`, `.dockerignore` | C31 |
 | Read-only database role (SELECT on `documents`, `chunks`, `embeddings`, `figures` only) | `docker/roles/readonly_role.sql`, `tests/test_readonly_role.py` | C31 |
-| Manual deploy gate: full checks, then `release_check.py`, then a disabled deploy placeholder | `.github/workflows/deploy.yml`, `tests/test_deploy_workflow.py` | C37 |
+| Manual deploy gate: full checks, then `release_check.py`, then a pinned flyctl, `flyctl deploy` and a `/health` smoke test | `.github/workflows/deploy.yml`, `tests/test_deploy_workflow.py` | C37 |
+| Database copy to Neon (dump, restore, read-only role, row-count check) | `scripts/copy_db_to_neon.sh` | C31 |
 | This runbook, including monitoring and incident response | `docs/deployment.md` | C27 |
 | Fly config: one always-on machine, request concurrency limit, health check, proxy and CORS settings | `fly.toml` | C40, C43 |
 | Pre-deploy hardening: body size limit, security headers, docs off, pool timeout, SHA-pinned Actions, Dependabot | `api.py`, `.github/` | C38–C42 (ADR 0023) |
@@ -42,17 +44,56 @@ curl localhost:8000/health        # {"status":"ok"}
 
 ## What is left, in order
 
-1. **Create the accounts (owner).** A Fly.io app and a Neon project (ADR 0021). Check that
-   Neon offers Postgres 18 (or a version `pg_restore` accepts) and pgvector 0.8 or later, and
-   that the GitHub runner can reach the Neon database (the release check, step 6, needs it).
-2. **Create the production database and load the index** (next section). The corpus is
-   already ingested locally, so you copy it. You do not re-ingest or spend model credit.
-3. **Create the read-only role** and build the API's connection string from it.
-4. **Put secrets in the host's secret store.**
-5. **Set the CORS origin** for the portfolio site.
-6. **Run the release check** through the deploy workflow. It must pass.
-7. Replace the placeholder step in `deploy.yml` with the host's deploy command, deploy, then
-   set up monitoring (C27) before announcing the URL.
+Why this order: the database must exist and be loaded before the app can start, the app's
+secrets must exist before the first deploy, and the deploy workflow refuses to deploy until
+the release check passes, so it goes last.
+
+1. **Create the accounts (owner).** A Fly.io app (`flyctl apps create <name>`, or the
+   dashboard) and a Neon project. Neon supports Postgres 18 and pgvector 0.8; check the
+   versions on its extensions page. Create the Neon project in a region near the Fly region.
+2. **Set the repository values (owner).** Settings > Secrets and variables > Actions:
+   - variable `FLY_APP_NAME`: the Fly app name;
+   - secret `FLY_API_TOKEN`: from `flyctl tokens create deploy --app <name>` (a deploy token
+     limited to this one app, not your account token);
+   - secret `RELEASE_CHECK_DATABASE_URL`: the **read-only** Neon URL (known after step 3, so
+     add it then).
+   Optional but recommended: Settings > Environments > `production` > required reviewers,
+   so every deploy waits for your click.
+3. **Copy the database (Claude or owner, on the owner's machine).** The corpus is ingested
+   locally; you copy it, with no re-ingest and no model credit:
+
+   ```bash
+   docker compose up -d --wait
+   export TARGET_DATABASE_URL='<Neon admin URL from the console>'   # never as an argument
+   scripts/copy_db_to_neon.sh --dry-run    # shows the plan only
+   scripts/copy_db_to_neon.sh
+   ```
+
+   It dumps, restores, creates the read-only role from `docker/roles/readonly_role.sql`,
+   checks pgvector, and compares row counts (it fails if they differ). The read-only
+   password is saved to `./rag_readonly.password` (mode 600): build the read-only URL from
+   it, put it in the secret stores, then delete the file.
+4. **Set the Fly secrets** (values never go in the repo):
+
+   ```bash
+   flyctl secrets set --app <name> \
+     DATABASE_URL='postgresql://rag_readonly:<password>@<neon-host>/rag?sslmode=require' \
+     OPENROUTER_API_KEY='<the separate production key>' \
+     STATS_TOKEN='<random string, optional>'
+   ```
+
+   Use Neon's direct (non-pooled) host for `DATABASE_URL`: the app keeps its own pool of 4.
+5. **Pin flyctl in the workflow (owner, once).** In `.github/workflows/deploy.yml`, fill
+   `FLYCTL_VERSION` and `FLYCTL_SHA256` in the "Install flyctl" step from the release page
+   (https://github.com/superfly/flyctl/releases, file `flyctl_<version>_checksums.txt`, the
+   line for `Linux_x86_64.tar.gz`). Until you do, the step fails on purpose. We download and
+   hash-check flyctl by hand because the repo only allows GitHub-owned actions plus
+   `astral-sh/setup-uv`.
+6. **Run the Deploy gate workflow** (Actions > Deploy gate > Run workflow, with the held-out
+   evidence). It runs checks, the release check, then installs flyctl, deploys, and curls
+   `https://<name>.fly.dev/health` until it gets 200. It only works after the held-out run.
+7. **Check per-visitor rate limiting** (below), then set up monitoring (C27) and set
+   `links.api` in the portfolio site.
 
 Also built and tracked in the matrix: per-IP rate limits, a daily spend cap,
 CORS and `/stats` (C26/C27); the question-logging policy (C20,
@@ -168,8 +209,8 @@ and asks for the evidence: the held-out final report, the direct and indirect in
 reports, and the calibration name. It runs lint, types and tests, then
 `scripts/release_check.py`. A non-zero exit (a failed gate or missing evidence) fails the
 job, and the deploy step after it never runs. The verdict file is attached to the run as an
-artifact. The deploy step itself is a disabled placeholder (`if: false`) with a comment at the
-exact spot to add the host's deploy command. The check can only pass after the held-out final
+artifact. The deploy steps (pinned flyctl, `flyctl deploy --remote-only`, `/health` smoke test) run
+only after the release check, inside the `production` environment. The check can only pass after the held-out final
 run (build plan step 18).
 
 ## Monitoring and incident response (C27)

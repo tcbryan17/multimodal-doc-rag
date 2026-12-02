@@ -36,18 +36,29 @@ ADR 0011 defines recall@5 as "a gold page falls within a top-5 chunk's page-inde
 
 **Your answer:**
 
+The gold set stores a document and a page, not a chunk id. Chunk ids change whenever the chunk size or rules change, so a gold set tied to ids would break at each re-chunk. With pages, the same questions score any chunking, which is what makes the 256 / 512 / 1,024 comparison possible (ADR 0011, 0007). The price is that a hit means "a passage covering the page", not "the exact passage". A chunk spanning two pages counts for either, so recall is slightly lenient.
+
 2. A question has two gold pages and the top 5 hold one of them. Is that a hit? Why did you choose "any" on both sides?
 
 **Your answer:**
+
+Yes, it is a hit. `recall_at_k` is true if any of the first k passages covers any gold page. In the gold set the extra pages are alternatives, places where the answer repeats (ADR 0027), or one chunk can span two pages. The reader needs only one of them to answer. This makes recall a hit rate per question, not the share of gold pages found. If a question truly needed two pages together, "any" would overstate recall, so I checked at review time that extra pages were alternatives.
 
 3. Recall@5 scores a hit at rank 1 the same as at rank 5. What metric fixes that, and what does it need from the gold set?
 
 **Your answer:**
 
+Reciprocal rank (its mean is MRR) and nDCG@k fix it. A hit at rank 1 gives 1, at rank 5 gives 0.2, and nDCG@5 gives 1 against 1 / log2(6) = 0.39. They need from the gold set only that relevance is defined, and here a question has one relevant item, the first rank where any gold page is covered. They are reported beside recall and never gate (ADR 0027), since the gates were pre-registered on recall@5. Dev recall@5 is 1.00 for both corpora (n=107), so only the rank-aware metrics can show differences between rerankers or chunk sizes.
+
 4. What does the 95% bootstrap interval say about a run of 20 held-out questions, and why not gate on its lower bound?
 
 **Your answer:**
 
+With 20 questions, one question is 5 percentage points. The bootstrap interval is wide: for 18 hits in 20 I get a mean of 0.90 and a 95% interval of about 0.75 to 1.00, and for 16 hits about 0.60 to 0.95 (my own bootstrap with the same method as `mean_ci`: 2,000 resamples, seed 0). So a pass at 0.80 can be consistent with a true rate near 0.65. I did not gate on the lower bound because it is close to unpassable at this sample size (ADR 0016), so the gate passes on the point estimate and the interval is printed beside it so the result is not oversold.
+
 5. Retrieval is unfiltered in the binding run. How does that change what recall@5 measures, and why is it the right choice?
 
 **Your answer:**
+
+An unfiltered run searches all 25 documents, so the question has to be found among the other company's and other chapters' passages, as it would be in use. A corpus or document filter would shrink the haystack and make recall easier, which would not measure the product's default behaviour. ADR 0017 makes the binding run unfiltered, and `--corpus-filter` is only a comparison. The dev report shows the effect in real data: the retrieved list for the Apple question `10k-dev-007` includes Microsoft and Costco passages, and the gold page was still found.
+

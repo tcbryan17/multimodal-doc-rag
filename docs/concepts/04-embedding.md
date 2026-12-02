@@ -34,18 +34,29 @@ ADR 0009. The rule is strict zero data retention, enforced twice: an account set
 
 **Your answer:**
 
+Qwen3 returns more dimensions than 1,024, and pgvector's HNSW index supports at most 2,000 for the `vector` type, so I keep the first 1,024 (`truncate_and_normalize`). Matryoshka training puts the most important information in the leading dimensions, so little is lost, though I have not measured the recall cost against full size. After cutting, the vector is no longer unit length, so I rescale. If I skip it, the stored vectors have varying lengths. pgvector's cosine operator divides by the norms itself, so ranking would change little, but anything that assumes unit vectors (inner product, or comparing with a provider's normalised output) would be off. The repo's contract is unit vectors, and the adapter always does it as a safety net even when the provider honoured `dimensions`.
+
 2. Why does the query get an instruction but the document does not? What happens to a model that was not trained with one?
 
 **Your answer:**
+
+Qwen3-Embedding was trained with a task instruction ("Instruct: ... Query: ...") in front of queries only. Documents are embedded bare, because they are not questions. The instruction tells the model what "relevant" means for this task. A model that was not trained with one, such as text-embedding-3-small, sees the prefix as noise in the text, which would handicap it in the comparison. So `default_query_instruction` returns the instruction only for model ids starting with `qwen/qwen3-embedding` (ADR 0017). I have not measured the lift in this repo. The claim comes from the model's training recipe, and I could test it by embedding queries with and without the prefix.
 
 3. What does "strict zero data retention" mean here, and why send the provider fields on every request as well as setting the account switch?
 
 **Your answer:**
 
+Strict zero data retention means the provider may not store or train on my prompts, documents or figures (ADR 0009). The rule is enforced twice: an OpenRouter account setting, and `provider: {zdr: true, data_collection: "deny"}` added to every request in `_post`. Either layer alone is enough to stop a leak, so a misconfigured account or a coding mistake cannot expose data on its own. A test checks every public client method. The price is a smaller set of providers: for the reranker there is only one, so an outage costs quality instead of availability.
+
 4. How would you compare two embedders fairly, and what could make the comparison unfair?
 
 **Your answer:**
 
+Index the same chunks with the same `embed_text` under both models (`scripts/embed_missing.py` adds a second model's vectors with no re-ingest), then run the dev eval with each, without the reranker (`--no-rerank`), and compare recall@5, MRR and nDCG with bootstrap intervals. Unfair comparisons: the dimensions differ (1,024 against 1,536); a query instruction given to one model only; a reranker that hides differences, because dev recall@5 is already 1.00 after reranking; and tuning on dev and reading the result there. I have not run this comparison, so I make no claim that Qwen3 is better than text-embedding-3-small. Price barely matters here, at about $0.01 per million tokens for a corpus of about 1M.
+
 5. Embeddings are keyed by `model@dim`. Why, and what must you add to the database to serve a new embedder?
 
 **Your answer:**
+
+Dimensions differ between models, and an HNSW index needs one fixed cast, so the key `model@dim` (such as `qwen/qwen3-embedding-8b@1024`) lets vectors of different models and sizes sit in one table without mixing. To serve a new embedder I need three things. First, a vector for every chunk, through `embed_missing.py`. Second, a new numbered migration adding a partial HNSW index with the same cast and `WHERE model = '<key>'`, like the two in `0001_init.sql`. Third, the model id and dimension in config. `has_vector_index` tells me whether the index exists, and without one search still works but scans every vector.
+

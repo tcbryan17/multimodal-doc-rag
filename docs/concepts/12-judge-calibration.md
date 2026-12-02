@@ -38,18 +38,29 @@ ADR 0011 requires the judge to be measured against human grades. ADR 0016 turns 
 
 **Your answer:**
 
+Raw agreement is the share of identical grades. Kappa asks how much better than chance that is, using each rater's own grade frequencies: `(p_o - p_e) / (1 - p_e)`. If 90% of answers are correct and the judge says "correct" every time, it agrees 90% of the time and kappa is 0, because that is exactly the chance level for those frequencies. So 90% agreement could mean a good judge or a judge that learned nothing, and kappa tells them apart. My gate is kappa at least 0.60 on the worse of correctness and faithfulness (ADR 0016).
+
 2. Correctness is graded 0, 0.5 or 1. What does plain kappa do with that scale, and what would weighted kappa change?
 
 **Your answer:**
+
+Plain kappa treats 0.5 against 1 as a complete disagreement, the same as 0 against 1, so it throws away the information that 0.5 is closer to 1. Quadratic weighted kappa penalises by squared distance: 0 vs 1 costs 1 and 0.5 vs 1 costs 0.25. I report it beside the gate (ADR 0029), but the gate stays on plain kappa. Weighted kappa is usually higher when most disagreements are near misses, so keeping the gate nominal is the stricter and pre-registered choice. Neither has been measured on real grades yet.
 
 3. You have 25 to 30 grades. How certain can you be that the true kappa is above 0.60? How would you show it?
 
 **Your answer:**
 
+Not very certain. In a simulation, a kappa of 0.79 from 25 grades gave a 95% bootstrap interval of [0.54, 1.00], so the true value could be below 0.60 even with a good point estimate. I show it with `kappa_bootstrap_ci`, which resamples items (pairs of grades) and not the two lists separately, and the calibration report prints the interval next to the gate. The gate passes on the point estimate, as all gates do, but I would state the interval in the system card. With more time I would grade more than the 25 minimum to narrow it. I have no real grades yet.
+
 4. Why is the judge fingerprint computed from a probe through the real prompt builder instead of a version number?
 
 **Your answer:**
 
+The fingerprint is a SHA-256 over the model id, the output cap and the messages built by the real `build_judge_messages` from fixed probe items, so a change to the system prompt or to the message layout shows up. A version string fails silently when someone forgets to bump it, and a git commit changes with unrelated commits. ADR 0028 changed the prompt, and the new fingerprint is `0b2fb3f08bbe`. It does not cover other request settings (`reasoning`, `temperature`), so if the judge call gains one, it must be added. A mismatch blocks release instead of warning, because a check that can be talked out of a "no" is not a check.
+
 5. The owner graded without seeing the judge's verdicts. Why? And why must they see the same figure images?
 
 **Your answer:**
+
+If I saw the judge's verdict first I would anchor on it, which would inflate agreement. So `grade` shows the evidence without verdicts. The evidence must be the same, because if the judge saw a chart and I did not, any disagreement could come from the evidence and not from the grading. `calibrate_judge.py grade` exports the PNGs that the generator and judge saw to a local folder and prints the path next to each figure passage. ADR 0020 also says the calibration grades must be mine, even though Claude reviewed the dev gold set.
+
