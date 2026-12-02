@@ -427,7 +427,7 @@ def test_heldout_needs_an_explicit_acknowledgement() -> None:
 # --- reranker fallback record (ADR 0026) ----------------------------------------------------
 
 
-class TracedPipeline(StubPipeline):
+class RerankTracePipeline(StubPipeline):
     """StubPipeline whose response trace says what the rerank step did."""
 
     def __init__(self, detail: str) -> None:
@@ -443,18 +443,20 @@ class TracedPipeline(StubPipeline):
 
 
 def test_rerank_fell_back_false_when_the_reranker_worked() -> None:
-    r = evaluate_item(gold("a-1"), TracedPipeline("kept 5 of 30"), None, CostMeter(cap_usd=1.0))
+    r = evaluate_item(
+        gold("a-1"), RerankTracePipeline("kept 5 of 30"), None, CostMeter(cap_usd=1.0)
+    )
     assert r.rerank_fell_back is False
 
 
 def test_rerank_fell_back_true_on_the_fallback_path() -> None:
-    pipe = TracedPipeline("rerank skipped: HTTPStatusError")
+    pipe = RerankTracePipeline("rerank skipped: HTTPStatusError")
     r = evaluate_item(gold("a-1"), pipe, None, CostMeter(cap_usd=1.0))
     assert r.rerank_fell_back is True
 
 
 def test_rerank_fell_back_is_none_when_reranking_is_off() -> None:
-    pipe = TracedPipeline("rerank skipped: HTTPStatusError")
+    pipe = RerankTracePipeline("rerank skipped: HTTPStatusError")
     r = evaluate_item(gold("a-1"), pipe, None, CostMeter(cap_usd=1.0), rerank=False)
     assert r.rerank_fell_back is None
 
@@ -506,3 +508,34 @@ def test_old_report_json_without_the_field_still_loads() -> None:
     loaded = EvalReport.model_validate(data)
     assert loaded.items[0].rerank_fell_back is None
     assert "Reranker fell back: not recorded" in render_markdown(loaded)
+
+
+class TracedPipeline(StubPipeline):
+    """Like StubPipeline, but with the four-stage trace the real pipeline writes."""
+
+    def __init__(self, rerank_detail: str) -> None:
+        super().__init__()
+        self.rerank_detail = rerank_detail
+
+    def run(self, request: AskRequest) -> PipelineRun:
+        run = super().run(request)
+        trace = [
+            TraceStep(step="retrieve", detail="30 candidates", ms=40),
+            TraceStep(step="rerank", detail=self.rerank_detail, ms=900),
+            TraceStep(step="figures", detail="0 images", ms=2),
+            TraceStep(step="generate", detail="1 citations", ms=2500),
+        ]
+        return replace(run, response=run.response.model_copy(update={"trace": trace}))
+
+
+def test_item_records_stage_times_and_reranker_fallback() -> None:
+    # ADR 0030: a slow run can be traced to a stage, and a reranker fallback is named.
+    ok = evaluate_item(gold("a-1"), TracedPipeline("kept 5 of 30"), None, CostMeter(cap_usd=1))
+    assert ok.stage_ms == {"retrieve": 40, "rerank": 900, "figures": 2, "generate": 2500}
+    assert ok.rerank_fallback is False
+    fb = TracedPipeline("rerank skipped: OpenRouterError")
+    fell_back = evaluate_item(gold("a-2"), fb, None, CostMeter(cap_usd=1))
+    assert fell_back.rerank_fallback is True
+    md = render_markdown(EvalReport(config=config(), items=[ok, fell_back]))
+    assert "### Latency by stage" in md and "| generate | 2,500 ms |" in md
+    assert "Reranker fallbacks (RRF order used): 1 (a-2)" in md

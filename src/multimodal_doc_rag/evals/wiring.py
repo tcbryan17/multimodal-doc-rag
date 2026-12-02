@@ -6,6 +6,7 @@ from typing import Any
 
 import psycopg
 
+from multimodal_doc_rag.answer import FigureText
 from multimodal_doc_rag.api import MAX_ANSWER_TOKENS
 from multimodal_doc_rag.config import Settings
 from multimodal_doc_rag.evals.judge import Judge, OpenRouterJudge
@@ -76,6 +77,7 @@ def build_components(
     generator_reasoning: bool = False,
     figure_images: bool = True,
     refusal_floor: float | None = RERANK_FLOOR,
+    figure_text: FigureText = "description",
     client: OpenRouterClient | None = None,
 ) -> EvalComponents:
     """One client (hence one meter) behind the embedder, reranker, generator and judge, so the
@@ -102,7 +104,11 @@ def build_components(
         if rerank
         else PassThroughReranker(),
         generator=OpenRouterGenerator(
-            client, generator_model, MAX_ANSWER_TOKENS, reasoning=generator_reasoning
+            client,
+            generator_model,
+            MAX_ANSWER_TOKENS,
+            reasoning=generator_reasoning,
+            figure_text=figure_text,
         ),
         candidates=candidates,
         top_k=top_k,

@@ -77,6 +77,12 @@ def main() -> int:
     p.add_argument("--budget", type=float, default=settings.eval_budget_usd, help="USD cap")
     p.add_argument("--no-judge", action="store_true", help="retrieval + rule metrics only")
     p.add_argument(
+        "--figure-text",
+        choices=["description", "caption"],
+        default=settings.generation_figure_text,
+        help="text sent with a figure image (ADR 0031; default GENERATION_FIGURE_TEXT)",
+    )
+    p.add_argument(
         "--refusal-floor",
         type=float,
         default=RERANK_FLOOR,
@@ -216,6 +222,7 @@ def main() -> int:
                 generator_reasoning=a.reasoning,
                 figure_images=not a.no_figure_images,
                 refusal_floor=a.refusal_floor,
+                figure_text=a.figure_text,
             )
         except JudgeConfigError as exc:
             print(f"error: {exc}", file=sys.stderr)
@@ -235,6 +242,7 @@ def main() -> int:
             corpus_filter=a.corpus_filter,
             figure_images=not a.no_figure_images,
             refusal_floor=None if a.no_rerank else a.refusal_floor,
+            figure_text=a.figure_text,
             judge_model=settings.judge_model if not a.no_judge else None,
             judge_fingerprint=parts.judge_fingerprint,
             embedding_model=settings.embedding_model,

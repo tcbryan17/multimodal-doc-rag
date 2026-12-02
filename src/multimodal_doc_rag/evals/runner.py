@@ -153,6 +153,10 @@ def evaluate_item(
     result.cited_chunk_ids = list(run.cited_chunk_ids)
     result.rerank_fell_back = reranker_fell_back(run) if rerank else None
     result.retrieved = _retrieved(run)
+    result.stage_ms = {t.step: t.ms for t in run.response.trace}
+    result.rerank_fallback = any(
+        t.step == "rerank" and t.detail.startswith("rerank skipped") for t in run.response.trace
+    )
     result.metrics = item_metrics(item, answer, run.passages, run.cited_chunk_ids, recall_k)
     # Report-only rank metrics (ADR 0027), at the same k as recall. None for unanswerable
     # items, which have no gold pages to find.

@@ -61,5 +61,7 @@ What this makes easier or harder later, and what would make us revisit it.
 | [0027](0027-rank-metrics.md) | Rank-aware retrieval metrics (MRR, nDCG@k), report only; multiple gold pages are alternatives | Accepted |
 | [0028](0028-judge-grades-against-the-question.md) | The judge grades against what the question asks, not the whole reference; prompt fixed before the baseline | Accepted |
 | [0029](0029-agreement-statistics.md) | Weighted kappa and a bootstrap interval reported beside the calibration gate | Accepted |
+| [0030](0030-baseline-follow-ups.md) | Dev baseline follow-ups: complete gold pages, trust the image over its description, stage timings in reports | Accepted |
+| [0031](0031-figure-text-and-resolution-tested.md) | Caption-only figure text and higher render resolution tested; neither adopted (descriptions help most figures) | Accepted |
 | [0032](0032-extra-heldout-unanswerables.md) | Two hand-added unanswerable held-out items per corpus, so rejecting some does not block the release | Accepted |
 | [0033](0033-ai-marking-header-and-no-access-log.md) | Art. 50(2) marking with an `X-AI-Generated` header on every `/ask` 200; uvicorn access log off | Accepted |

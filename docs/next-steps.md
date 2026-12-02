@@ -25,7 +25,8 @@ Who does each step: **you type** (code or answers you write), **you decide**, **
    - **You type:** guide 10's answers.
 3. **Done (2026-12-01): the judge prompt** (ADR 0028). The owner added one rule, grade against what the question asks; the prompt is now fixed (fingerprint `0b2fb3f08bbe`).
    - **You type:** guide 11's answers.
-4. **Claude runs: the dev baseline** (details below). `evals/gates.toml` is frozen from here.
+4. **Done (2026-12-01): the dev baseline** (`evals/reports/20261201T183141Z-baseline.md`, $0.32). `gates.toml` is frozen. Every gate passed except citation accuracy (gold pages missing next-door pages) and latency p95 (providers were slow); see ADR 0030 for the follow-ups.
+   - **Claude runs:** a figure-only dev re-run to check prompt rule 7, then later a judge-off latency check (about $0.27).
 
 ### Calibration
 
