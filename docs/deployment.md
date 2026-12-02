@@ -132,7 +132,7 @@ the script and re-run it (it is idempotent).
 - **The machine stays up.** `fly.toml` sets `auto_stop_machines = "off"` and
   `min_machines_running = 1`, because the spend cap and rate limits live in memory and a
   restart forgets them. Don't scale past one machine without moving them to a shared store.
-  Fly's first deploy creates two machines for high availability unless told not to, so deploy
+  Fly's first deploy can create two machines for high availability unless told not to, so deploy
   with `--ha=false`, then confirm with `fly scale count 1` and check that `fly status` lists
   exactly one machine.
 - **API docs are off.** `/docs`, `/redoc` and `/openapi.json` return 404 unless `API_DOCS=true`.
