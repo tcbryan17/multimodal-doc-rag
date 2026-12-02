@@ -51,7 +51,8 @@ curl localhost:8000/health        # {"status":"ok"}
 4. **Put secrets in the host's secret store.**
 5. **Set the CORS origin** for the portfolio site.
 6. **Run the release check** through the deploy workflow. It must pass.
-7. Replace the placeholder step in `deploy.yml` with the host's deploy command, deploy, then
+7. Replace the placeholder step in `deploy.yml` with the host's deploy command
+   (`flyctl deploy --app <your-app-name> --ha=false`), deploy, then
    set up monitoring (C27) before announcing the URL.
 
 Also built and tracked in the matrix: per-IP rate limits, a daily spend cap,
@@ -131,6 +132,9 @@ the script and re-run it (it is idempotent).
 - **The machine stays up.** `fly.toml` sets `auto_stop_machines = "off"` and
   `min_machines_running = 1`, because the spend cap and rate limits live in memory and a
   restart forgets them. Don't scale past one machine without moving them to a shared store.
+  Fly's first deploy creates two machines for high availability unless told not to, so deploy
+  with `--ha=false`, then confirm with `fly scale count 1` and check that `fly status` lists
+  exactly one machine.
 - **API docs are off.** `/docs`, `/redoc` and `/openapi.json` return 404 unless `API_DOCS=true`.
   Turn it on only locally.
 - **Body size and concurrency.** Bodies over `MAX_BODY_BYTES` (8 KB) get 413. Fly holds
