@@ -1,6 +1,6 @@
 # Incident response (skeleton)
 
-Draft for owner review (2026-11-26)
+Status: reviewed by Claude for the owner, 2026-12-02 (see [review-2026-12-02.md](review-2026-12-02.md)). Drafted 2026-11-26.
 
 This extends the short section "Monitoring and incident response (C27)" in [docs/deployment.md](../deployment.md), which stays the source for the spend cut-off steps. Nothing is deployed yet, so no step below has been run on a live system. All kill switches in the table are planned until a deployment exists ([control matrix](control-matrix.md)).
 
@@ -40,9 +40,9 @@ Important: `fly.toml` keeps one machine always on, so scaling to zero is a delib
 ## 4. Who is told
 
 - **The owner** is the only responder. There is no one else to page.
-- **ICO.** Under UK GDPR Art. 33, a personal data breach must be reported to the ICO within 72 hours of becoming aware, unless it is unlikely to result in a risk to people (check against source). Record every breach, reported or not.
-- **Affected people.** Art. 34 requires telling people directly where the risk to them is high (check against source).
-- **EU authority.** If EU GDPR also applies and the breach affects EU visitors, check whether a report to an EU authority is needed (check against source). See [gdpr.md](gdpr.md).
+- **ICO.** Under UK GDPR Art. 33, a personal data breach must be reported to the ICO within 72 hours of becoming aware, unless it is unlikely to result in a risk to people (UK GDPR Art. 33(1), confirmed on legislation.gov.uk on 2026-12-02). Record every breach, reported or not.
+- **Affected people.** Art. 34 requires telling people directly where the risk to them is high (Art. 34(1), confirmed 2026-12-02).
+- **EU authority.** If EU GDPR also applies and the breach affects EU visitors, a report to an EU authority under EU Art. 33 might also be due. Review decision: [gdpr.md](gdpr.md) concludes that EU GDPR probably does not apply to this demo (it does not target EU visitors), so the ICO is the only report planned. Revisit if that conclusion changes.
 - **Providers.** Tell OpenRouter, Fly.io or Neon if the incident involves their service. Contacts are below.
 - **Visitors.** For S1 or S2, a short notice on the portfolio site. `TODO(owner)`: decide where.
 - **Security reporters.** Reply through the GitHub advisory thread. [SECURITY.md](../../SECURITY.md) aims to acknowledge within a week.

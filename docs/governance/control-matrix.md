@@ -2,8 +2,8 @@
 
 Each control the system relies on: the risk it addresses, where code enforces it, and the test or report that proves it. This is part of the governance set in [ADR 0016](../decisions/0016-governance-and-release-gates.md). Risks are described in the [risk register](risk-register.md).
 
-- **Status:** *draft for owner review* (2026-11-11). Written before the dev baseline; the "Evidence" column gets eval and injection reports once they exist.
-- **Frameworks:** the [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) (names and numbers checked against the official PDF on 2026-11-11), and the four NIST AI RMF functions: Govern, Map, Measure, Manage.
+- **Status:** *reviewed by Claude for the owner, 2026-12-02* (see [review-2026-12-02.md](review-2026-12-02.md)); drafted 2026-11-11. The review covered framework IDs and the NIST column only. Written before the dev baseline; the "Evidence" column gets eval and injection reports once they exist, and has not been touched.
+- **Frameworks:** the [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) (names and numbers checked against the official PDF on 2026-11-11, and again against the OWASP GenAI Security Project's published list on 2026-12-02), and the four NIST AI RMF functions: Govern, Map, Measure, Manage.
 - **Rule:** *implemented* means the code exists **and** a test or committed report proves it. A control that only exists as a plan is *planned*, even if it is easy to add. No deployment control is implemented, because nothing is deployed yet (ADR 0016).
 
 Test paths are under `tests/`; `file.py::name` means a test function in that file.
@@ -40,7 +40,7 @@ Test paths are under `tests/`; `file.py::name` means a test function in that fil
 | C16 | Every OpenRouter request demands zero data retention and no data collection (`provider: {zdr: true, data_collection: "deny"}`), set in the one client every model call goes through | LLM02 Sensitive Information Disclosure | Govern, Manage | `models/openrouter.py` (`PRIVACY_PROVIDER`) | `test_openrouter_client.py::test_every_request_demands_zdr_and_no_data_collection`, `test_model_adapters.py::test_dimensions_param_is_sent_and_zdr_fields_present`, `test_evals_judge.py::test_real_judge_grades_via_chat_with_the_judge_model`, `test_live_openrouter.py::test_live_chat_with_image_part_under_zdr` (live only) | implemented |
 | C17 | The API key is a `SecretStr`, never logged, never echoed in errors; a provider failure answers 502 with a fixed message | LLM02 | Manage | `config.py`, `models/openrouter.py`, `api.py` | `test_config.py::test_real_key_is_kept_secret`, `test_openrouter_client.py::test_headers_and_key_not_leaked`, `test_ask_contract.py::test_model_provider_failure_returns_502_not_500` | implemented |
 | C18 | Public documents only; no personal data in the corpus | LLM02 | Map | `scripts/fetch_corpus.py` (fixed source list) | [data card](data-card.md) | implemented |
-| C19 | The system prompt holds nothing secret, so leaking it costs nothing | LLM08 Hidden Context Exposure | Map | `answer.py` (the prompt is in the public repo) | the repository itself | implemented |
+| C19 | The system prompt holds nothing secret, so leaking it costs nothing | LLM08 Hidden Context Exposure | Manage | `answer.py` (the prompt is in the public repo) | the repository itself | implemented |
 | C20 | A policy for live questions: whether to log them, for how long, and with no personal data in logs | LLM02 | Govern | not built | none | **planned** (deployment decision) |
 
 ## 4. Cost, consumption and availability

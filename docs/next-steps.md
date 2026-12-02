@@ -43,6 +43,7 @@ Who does each step: **you type** (code or answers you write), **you decide**, **
 ### Release and deploy
 
 11. **You review: the governance drafts** in `docs/governance/`: the NIST tags, the framework IDs (marked "check against source"), and the GDPR open items. This can happen any time before release. Claude can check the IDs against source first.
+    - **Done 2026-12-02 (Claude, for the owner):** IDs checked against source, NIST tags reviewed, GDPR open items decided. See `docs/governance/review-2026-12-02.md`. Still open, because they need your accounts, address or signature: the provider data processing terms, the privacy notice wording and contact, the ICO fee self-assessment. Control matrix evidence and risk ratings wait for the eval.
 12. **Claude runs: the held-out run and `release_check.py`.** Commit the verdict, pass or fail. Then the system card.
     - **You type:** guide 13's answers.
 13. **Deploy** (details under "Then"). **You click:** the Fly and Neon accounts and the production OpenRouter key. **Claude runs:** the database copy, secrets and workflow. **You type:** `links.api` on the site.

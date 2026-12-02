@@ -1,10 +1,10 @@
 # ISO/IEC 42001 crosswalk
 
-Draft for owner review (2026-11-26)
+Status: reviewed by Claude for the owner, 2026-12-02 (see [review-2026-12-02.md](review-2026-12-02.md)). Drafted 2026-11-26.
 
 [ADR 0016](../decisions/0016-governance-and-release-gates.md) chose NIST AI RMF as the anchor for this project. It looked at an ISO/IEC 42001-style management system and rejected it as ceremony for one person: policies, roles and internal audit built for an organisation. This crosswalk does not change that. It shows awareness of ISO/IEC 42001:2023 by listing which existing artifacts touch each area, and where the project deliberately does not adopt a management system. Nothing here is a claim of conformity or certification.
 
-The standard's text is copyrighted, so the areas below are described in my own words. Clause and annex numbering is from memory of the 2023 edition (check against source).
+The standard's text is copyrighted, so the areas below are described in my own words. Clause and annex numbering was checked on 2026-12-02 against public sources, not the paywalled standard itself: NIST's own AI RMF to ISO/IEC 42001 crosswalk (airc.nist.gov), which uses clauses 4 to 10 and Annex A groups A.2 to A.10, and two public control summaries that agree on the nine Annex A group titles. Annex A group A.6 is split into A.6.1 and A.6.2. Clause 6 also holds AI system impact assessment (6.1.4), which this table does not list, and clause 8 repeats risk assessment, treatment and impact assessment as 8.2 to 8.4.
 
 **Key.** Covered: an existing artifact does the job at demo scale. Partial: some of it exists. Out of scope: not adopted, with the reason.
 

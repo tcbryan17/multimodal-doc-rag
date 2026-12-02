@@ -1,6 +1,6 @@
 # System card (skeleton)
 
-Draft for owner review (2026-11-26)
+Status: reviewed by Claude for the owner, 2026-12-02 (see [review-2026-12-02.md](review-2026-12-02.md)). Drafted 2026-11-26.
 
 This is the skeleton promised in [ADR 0016](../decisions/0016-governance-and-release-gates.md). Evaluation results are filled in only after the held-out run. Items marked `TODO(owner)` need the owner's words or decision. Nothing is deployed yet.
 
