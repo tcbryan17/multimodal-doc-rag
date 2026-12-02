@@ -101,6 +101,11 @@ runner refuses a same-family judge. `--no-judge` skips judging.
 Every run is capped by `--budget` (default `EVAL_BUDGET_USD`). If the cap trips, the run
 stops and still writes a partial report that says it was cut short.
 
+Every report also says whether the reranker fell back to RRF order (ADR 0026): each question
+records `rerank_fell_back` (`null` when reranking is off or in older reports), and the markdown
+shows "Reranker fell back: N of M questions". If N is above 0 it lists the question ids and warns
+that the refusal floor (ADR 0025) was skipped for them; such a run is not a clean baseline.
+
 ## Reviewing a draft
 
 Recall and citation accuracy are only as good as the gold pages, so most of the review is about

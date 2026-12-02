@@ -20,7 +20,7 @@ Who does each step: **you type** (code or answers you write), **you decide**, **
 
 1. **Done (2026-12-01): refusal, option (d)** (ADR 0025). The owner chose (d) and Claude wrote it. The 0.10 floor was confirmed on dev with two runs with the floor off: 11/11 unanswerables refused, 0/107 answerables. Those runs also exposed a provider content filter that blocked the reranker on phone-like strings; the reranker's input is now masked (ADR 0026).
    - **You type:** guide 9's interview answers (`docs/concepts/09-prompt-citations-refusal.md`).
-   - **Optional, Claude:** record in each report whether the reranker fell back, so the next silent failure shows up without reading scores (ADR 0026).
+   - **Done (2026-12-02), Claude:** every report now records whether the reranker fell back (`rerank_fell_back` per question; a "Reranker fell back: N of M" line with a warning and the question ids), so the next silent failure shows up without reading scores (ADR 0026).
 2. **Done (2026-12-01): MRR and nDCG@k** (ADR 0027), written by Claude at the owner's request and shown in every report. Gold pages are treated as alternatives.
    - **You type:** guide 10's answers.
 3. **Done (2026-12-01): the judge prompt** (ADR 0028). The owner added one rule, grade against what the question asks; the prompt is now fixed (fingerprint `0b2fb3f08bbe`).
