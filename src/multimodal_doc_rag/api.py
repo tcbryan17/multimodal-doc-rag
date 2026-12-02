@@ -40,7 +40,7 @@ from multimodal_doc_rag.stats import Stats
 
 log = logging.getLogger("multimodal_doc_rag.api")
 
-# EU AI Act Art. 50(2) machine-readable marking of generated text (ADR 0031, control C44).
+# EU AI Act Art. 50(2) machine-readable marking of generated text (ADR 0033, control C44).
 AI_GENERATED_HEADER = "X-AI-Generated"
 
 
@@ -222,7 +222,7 @@ def install_cors(target: FastAPI, origins: list[str]) -> None:
 
     No origins = add nothing, so a default deployment sends no CORS headers. GET and POST
     only (that is all the API has), no credentials (we use no cookies), and `Retry-After`
-    and `X-AI-Generated` (ADR 0031) are exposed so the site's JavaScript can tell a visitor
+    and `X-AI-Generated` (ADR 0033) are exposed so the site's JavaScript can tell a visitor
     when to try again and can read the AI marking. Added after
     the counting middleware, so it wraps it: even 429 and 503 replies carry CORS headers,
     otherwise the browser would hide them behind an opaque network error.
@@ -389,7 +389,7 @@ def ask(
     response: Response,
     pipeline: Pipeline = Depends(get_pipeline),  # noqa: B008
 ) -> AskResponse:
-    # Art. 50(2) marking (ADR 0031): a header, because the body shape is a contract with the
+    # Art. 50(2) marking (ADR 0033): a header, because the body shape is a contract with the
     # site. Set on every 200, including refusals the pipeline writes without a model call.
     response.headers[AI_GENERATED_HEADER] = "true"
     t0 = time.perf_counter()

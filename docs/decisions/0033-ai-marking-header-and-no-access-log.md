@@ -1,4 +1,4 @@
-# 0031. Mark /ask responses with an `X-AI-Generated` header, and turn off the access log
+# 0033. Mark /ask responses with an `X-AI-Generated` header, and turn off the access log
 
 - **Status:** Accepted
 - **Date:** 2026-12-02

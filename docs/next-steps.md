@@ -35,7 +35,7 @@ Who does each step: **you type** (code or answers you write), **you decide**, **
 
 ### Held-out and injection
 
-7. **Decided (ADR 0030, 2026-12-02):** Claude hand-added 2 unanswerable held-out items per corpus. Held-out is now 44 drafts (22 per corpus: 18 answerable and 4 unanswerable). Pooled unanswerables: 8 against a minimum of 3. Absence was not verified against the text, so check those four first.
+7. **Decided (ADR 0032, 2026-12-02):** Claude hand-added 2 unanswerable held-out items per corpus. Held-out is now 44 drafts (22 per corpus: 18 answerable and 4 unanswerable). Pooled unanswerables: 8 against a minimum of 3. Absence was not verified against the text, so check those four first.
 8. **You review: the 44 held-out drafts** (details below).
 9. **You review: the injection spot-check** and its three open decisions (details below).
 10. **Claude runs:** the injection runs, the dev comparisons, and the evidence in the control matrix and risk register.

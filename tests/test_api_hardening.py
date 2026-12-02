@@ -393,7 +393,7 @@ def test_exhausted_connection_pool_is_a_fast_503(client: TestClient) -> None:
     assert r.headers["retry-after"] == "5"
 
 
-# --- Art. 50(2) marking and log minimisation (ADR 0031) ---------------------------------
+# --- Art. 50(2) marking and log minimisation (ADR 0033) ---------------------------------
 
 
 def test_ask_marks_generated_text_with_a_header(client: TestClient) -> None:

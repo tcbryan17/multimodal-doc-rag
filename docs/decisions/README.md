@@ -49,7 +49,7 @@ What this makes easier or harder later, and what would make us revisit it.
 | [0015](0015-reasoning-off-and-output-caps.md) | Hidden reasoning off for figure descriptions and answers; truncation detected | Accepted |
 | [0016](0016-governance-and-release-gates.md) | Governance: NIST AI RMF + OWASP mapping, pre-registered release gates | Accepted (amended by 0017, 0019) |
 | [0017](0017-eval-validity.md) | Eval validity: the judge sees figure images, binding runs are unfiltered, evidence minimums | Accepted |
-| [0018](0018-gold-set-drafting.md) | Drafting the gold set: source documents, figure share, drafter model, sampling fixes | Accepted (amended by 0020, 0022, 0030) |
+| [0018](0018-gold-set-drafting.md) | Drafting the gold set: source documents, figure share, drafter model, sampling fixes | Accepted (amended by 0020, 0022, 0032) |
 | [0019](0019-calibration-tied-to-judge.md) | Calibration is tied to one judge configuration (fingerprint checked at release) | Accepted |
 | [0020](0020-dev-gold-set-reviewed-by-claude.md) | The dev gold set is reviewed by Claude, not the owner (demo shortcut) | Accepted |
 | [0021](0021-deployment-hosting-logging-and-review-owners.md) | Deployment on Fly.io + Neon; question text never logged; owner reviews held-out, Claude reviews injection | Accepted |
@@ -61,5 +61,5 @@ What this makes easier or harder later, and what would make us revisit it.
 | [0027](0027-rank-metrics.md) | Rank-aware retrieval metrics (MRR, nDCG@k), report only; multiple gold pages are alternatives | Accepted |
 | [0028](0028-judge-grades-against-the-question.md) | The judge grades against what the question asks, not the whole reference; prompt fixed before the baseline | Accepted |
 | [0029](0029-agreement-statistics.md) | Weighted kappa and a bootstrap interval reported beside the calibration gate | Accepted |
-| [0030](0030-extra-heldout-unanswerables.md) | Two hand-added unanswerable held-out items per corpus, so rejecting some does not block the release | Accepted |
-| [0031](0031-ai-marking-header-and-no-access-log.md) | Art. 50(2) marking with an `X-AI-Generated` header on every `/ask` 200; uvicorn access log off | Accepted |
+| [0032](0032-extra-heldout-unanswerables.md) | Two hand-added unanswerable held-out items per corpus, so rejecting some does not block the release | Accepted |
+| [0033](0033-ai-marking-header-and-no-access-log.md) | Art. 50(2) marking with an `X-AI-Generated` header on every `/ask` 200; uvicorn access log off | Accepted |

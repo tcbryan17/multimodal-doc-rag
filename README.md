@@ -81,7 +81,7 @@ POST /ask   { "question": str, "corpus"?: str, "doc"?: str }
                     "snippet": str, "image_url"?: str }],
     "trace": [{ "step": str, "detail": str, "ms": int }] }
 ```
-Citation markers in `answer` point into `citations`: `[k]` is `citations[k-1]`. `page` is the printed page label (e.g. `"4-12"` in the handbook). `page_end` appears when a passage spans a page break. `image_url` appears when the cited passage is a figure; in the replay file it's an inline `data:` URI. See [ADR 0005](docs/decisions/0005-ux-and-ask-contract.md). Every successful `/ask` response also carries an `X-AI-Generated: true` header, the machine-readable marking for AI-generated text under EU AI Act Art. 50(2) ([ADR 0031](docs/decisions/0031-ai-marking-header-and-no-access-log.md)); it is a header so the body shape stays as above.
+Citation markers in `answer` point into `citations`: `[k]` is `citations[k-1]`. `page` is the printed page label (e.g. `"4-12"` in the handbook). `page_end` appears when a passage spans a page break. `image_url` appears when the cited passage is a figure; in the replay file it's an inline `data:` URI. See [ADR 0005](docs/decisions/0005-ux-and-ask-contract.md). Every successful `/ask` response also carries an `X-AI-Generated: true` header, the machine-readable marking for AI-generated text under EU AI Act Art. 50(2) ([ADR 0033](docs/decisions/0033-ai-marking-header-and-no-access-log.md)); it is a header so the body shape stays as above.
 
 ```
 GET /figures/{chunk_id}.png   → image/png (cached for a year; 404 if that chunk has no figure)

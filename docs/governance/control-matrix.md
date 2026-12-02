@@ -75,7 +75,7 @@ Test paths are under `tests/`; `file.py::name` means a test function in that fil
 | C36 | Release needs every gate to pass on enough evidence from one system; missing evidence blocks | all | Manage | `scripts/release_check.py`, `evals/gates.py` | `test_evals_gates.py` (`test_release_check_*`) | tooling implemented; **never run on real evidence** |
 | C37 | Deployment runs `release_check.py` as a required CI step and refuses to ship on a non-zero exit | all | Manage | scaffolding ready on branch `deploy-ops-scaffolding`: `.github/workflows/deploy.yml` (manual; checks, then `release_check.py`, deploy step disabled) | `tests/test_deploy_workflow.py` (text checks only; the workflow has never run) | **planned** (deployment); stays planned until deployed |
 
-## 7. Pre-deploy security review (ADR 0023) and governance review (ADR 0031)
+## 7. Pre-deploy security review (ADR 0023) and governance review (ADR 0033)
 
 | # | Control | OWASP 2026 | NIST | Enforced in | Proven by | Status |
 |---|---|---|---|---|---|---|
