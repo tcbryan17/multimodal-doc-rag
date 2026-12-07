@@ -8,7 +8,7 @@ import json
 from collections.abc import Mapping, Sequence
 from typing import Any, Self
 
-from multimodal_doc_rag.answer import build_messages, parse_citations
+from multimodal_doc_rag.answer import FigureText, build_messages, parse_citations
 from multimodal_doc_rag.config import Settings
 from multimodal_doc_rag.fakes import IDK
 from multimodal_doc_rag.models.openrouter import OpenRouterClient, image_part
@@ -208,11 +208,13 @@ class OpenRouterGenerator:
         model: str,
         max_tokens: int = 1200,
         reasoning: bool | None = False,
+        figure_text: FigureText = "description",
     ) -> None:
         self._client = client
         self._model = model
         self._max_tokens = max_tokens
         self._reasoning = reasoning
+        self._figure_text: FigureText = figure_text  # ADR 0031
 
     def generate(
         self, question: str, passages: Sequence[Passage], figures: Mapping[int, bytes]
@@ -220,7 +222,7 @@ class OpenRouterGenerator:
         if not passages:
             # Nothing to ground an answer in: don't spend a call (or invite a guess).
             return GeneratedAnswer(text=IDK, cited_chunk_ids=())
-        messages = build_messages(question, passages, figures)
+        messages = build_messages(question, passages, figures, self._figure_text)
         result = self._client.chat(
             self._model, messages, max_tokens=self._max_tokens, reasoning=self._reasoning
         )

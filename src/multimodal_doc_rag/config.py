@@ -1,6 +1,7 @@
 """App settings, loaded from environment variables or a local .env file."""
 
 from pathlib import Path
+from typing import Literal
 
 from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -50,6 +51,9 @@ class Settings(BaseSettings):
     # generation_reasoning on vs off.
     vision_reasoning: bool = False
     generation_reasoning: bool = False
+    # ADR 0031: the text sent with a figure image. "caption" stops a wrong vision description
+    # from overriding what the generator reads off the image; "description" sends both.
+    generation_figure_text: Literal["description", "caption"] = "description"
 
     # The LLM judge for evals (ADR 0011, chosen in ADR 0014). It must come from a different
     # model family than every generator it grades (Claude, Gemma, Qwen) and have a zero-data-

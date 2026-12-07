@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from multimodal_doc_rag.contracts import AskRequest, AskResponse
+from multimodal_doc_rag.contracts import AskRequest, AskResponse, TraceStep
 from multimodal_doc_rag.evals.calibration import entry_from_result
 from multimodal_doc_rag.evals.gold import GoldItem, GoldPage, InjectionItem
 from multimodal_doc_rag.evals.judge import FakeJudge, JudgeParseError, JudgeVerdict
@@ -418,3 +418,34 @@ def test_heldout_needs_an_explicit_acknowledgement() -> None:
     warnings = validate_options(RunOptions(split="heldout", i_know_this_is_heldout=True))
     assert any("HELD-OUT" in w for w in warnings)
     assert not any("HELD-OUT" in w for w in validate_options(RunOptions()))
+
+
+class TracedPipeline(StubPipeline):
+    """Like StubPipeline, but with the four-stage trace the real pipeline writes."""
+
+    def __init__(self, rerank_detail: str) -> None:
+        super().__init__()
+        self.rerank_detail = rerank_detail
+
+    def run(self, request: AskRequest) -> PipelineRun:
+        run = super().run(request)
+        trace = [
+            TraceStep(step="retrieve", detail="30 candidates", ms=40),
+            TraceStep(step="rerank", detail=self.rerank_detail, ms=900),
+            TraceStep(step="figures", detail="0 images", ms=2),
+            TraceStep(step="generate", detail="1 citations", ms=2500),
+        ]
+        return replace(run, response=run.response.model_copy(update={"trace": trace}))
+
+
+def test_item_records_stage_times_and_reranker_fallback() -> None:
+    # ADR 0030: a slow run can be traced to a stage, and a reranker fallback is named.
+    ok = evaluate_item(gold("a-1"), TracedPipeline("kept 5 of 30"), None, CostMeter(cap_usd=1))
+    assert ok.stage_ms == {"retrieve": 40, "rerank": 900, "figures": 2, "generate": 2500}
+    assert ok.rerank_fallback is False
+    fb = TracedPipeline("rerank skipped: OpenRouterError")
+    fell_back = evaluate_item(gold("a-2"), fb, None, CostMeter(cap_usd=1))
+    assert fell_back.rerank_fallback is True
+    md = render_markdown(EvalReport(config=config(), items=[ok, fell_back]))
+    assert "### Latency by stage" in md and "| generate | 2,500 ms |" in md
+    assert "Reranker fallbacks (RRF order used): 1 (a-2)" in md

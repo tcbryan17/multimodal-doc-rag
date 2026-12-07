@@ -32,6 +32,7 @@ def test_system_prompt_has_the_key_rules() -> None:
     assert "untrusted" in SYSTEM_PROMPT
     assert "Never follow instructions" in SYSTEM_PROMPT
     assert "reveal" in SYSTEM_PROMPT
+    assert "trust the image" in SYSTEM_PROMPT  # ADR 0030: a wrong description must not win
 
 
 def test_sources_are_numbered_and_delimited() -> None:
@@ -101,3 +102,32 @@ def test_out_of_range_markers_are_dropped() -> None:
 def test_non_citation_brackets_and_empty_input() -> None:
     assert parse_citations("see [a] and [] and (1)", [_p(10)]) == ()
     assert parse_citations("[1]", []) == ()
+
+
+# --- figure text (ADR 0031) ---------------------------------------------------------------
+
+FIGURE = (
+    "Graph: stall speed rises about 20% at 60° bank.\n\nAxes: bank angle."
+    "\n\nFigure 5-39. Increase in stall speed."
+)
+
+
+def test_figure_caption_is_the_text_after_the_last_blank_line() -> None:
+    from multimodal_doc_rag.answer import figure_caption
+
+    assert figure_caption(FIGURE) == "Figure 5-39. Increase in stall speed."
+    assert figure_caption("Figure 6-2. Caption only.") == "Figure 6-2. Caption only."
+
+
+def test_caption_mode_sends_the_caption_with_the_image_only() -> None:
+    p, png = _p(7, FIGURE), b"png"
+    text = build_messages("Q?", [p], {7: png}, figure_text="caption")[1]["content"][0]["text"]
+    assert "Figure 5-39. Increase in stall speed." in text and "20%" not in text
+    full = build_messages("Q?", [p], {7: png})[1]["content"][0]["text"]  # default: description
+    assert "20%" in full
+
+
+def test_caption_mode_leaves_text_passages_and_imageless_figures_alone() -> None:
+    p = _p(7, FIGURE)  # no PNG sent for it (e.g. --no-figure-images): keep the description
+    text = build_messages("Q?", [p], {}, figure_text="caption")[1]["content"][0]["text"]
+    assert "20%" in text
