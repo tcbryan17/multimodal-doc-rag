@@ -17,6 +17,7 @@ allowed (`Retry-After`). Rejected requests are not recorded, so hammering a 429 
 extend your own ban.
 """
 
+import ipaddress
 import math
 import threading
 import time
@@ -84,6 +85,26 @@ class SlidingWindowLimiter:
                 return Decision(False, max(1, math.ceil(max(waits))))
             hits.append(now)
             return Decision(True)
+
+
+def rate_limit_key(address: str) -> str:
+    """The limiter bucket for a client address.
+
+    Why: whoever holds an IPv6 connection normally controls a whole /64, so keying on the full
+    address would let them rotate through 2^64 addresses and get a fresh bucket each time.
+    IPv6 is therefore reduced to its /64 network. IPv4 is kept as is, and an IPv4-mapped IPv6
+    address (::ffff:1.2.3.4) is the same visitor as 1.2.3.4. Anything unparseable ("unknown",
+    "testclient") is returned unchanged.
+    """
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    if isinstance(ip, ipaddress.IPv6Address):
+        if ip.ipv4_mapped is not None:
+            return str(ip.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{ip}/64", strict=False))
+    return str(ip)
 
 
 def client_ip(request: Request, trusted_proxy_hops: int) -> str:

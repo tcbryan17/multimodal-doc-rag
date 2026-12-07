@@ -33,7 +33,7 @@ from multimodal_doc_rag.models.adapters import (
 from multimodal_doc_rag.models.cost import BudgetExceededError, Price
 from multimodal_doc_rag.models.openrouter import OpenRouterClient, OpenRouterError
 from multimodal_doc_rag.pipeline import RagPipeline
-from multimodal_doc_rag.ratelimit import SlidingWindowLimiter, client_ip
+from multimodal_doc_rag.ratelimit import SlidingWindowLimiter, client_ip, rate_limit_key
 from multimodal_doc_rag.search import fetch_figure_pngs
 from multimodal_doc_rag.spend import DailyCostMeter
 from multimodal_doc_rag.stats import Stats
@@ -287,14 +287,18 @@ def _limited(decision_retry_s: int, scope: str) -> HTTPException:
 
 
 def rate_limit_ask(request: Request) -> None:
-    decision = ops.ask_limiter.check(client_ip(request, settings.trusted_proxy_hops))
+    decision = ops.ask_limiter.check(
+        rate_limit_key(client_ip(request, settings.trusted_proxy_hops))
+    )
     if not decision.allowed:
         ops.stats.incr("rate_limited")
         raise _limited(decision.retry_after_s, "/ask")
 
 
 def rate_limit_figures(request: Request) -> None:
-    decision = ops.figures_limiter.check(client_ip(request, settings.trusted_proxy_hops))
+    decision = ops.figures_limiter.check(
+        rate_limit_key(client_ip(request, settings.trusted_proxy_hops))
+    )
     if not decision.allowed:
         ops.stats.incr("rate_limited")
         raise _limited(decision.retry_after_s, "/figures")

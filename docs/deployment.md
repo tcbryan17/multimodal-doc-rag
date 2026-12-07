@@ -44,56 +44,18 @@ curl localhost:8000/health        # {"status":"ok"}
 
 ## What is left, in order
 
-Why this order: the database must exist and be loaded before the app can start, the app's
-secrets must exist before the first deploy, and the deploy workflow refuses to deploy until
-the release check passes, so it goes last.
-
-1. **Create the accounts (owner).** A Fly.io app (`flyctl apps create <name>`, or the
-   dashboard) and a Neon project. Neon supports Postgres 18 and pgvector 0.8; check the
-   versions on its extensions page. Create the Neon project in a region near the Fly region.
-2. **Set the repository values (owner).** Settings > Secrets and variables > Actions:
-   - variable `FLY_APP_NAME`: the Fly app name;
-   - secret `FLY_API_TOKEN`: from `flyctl tokens create deploy --app <name>` (a deploy token
-     limited to this one app, not your account token);
-   - secret `RELEASE_CHECK_DATABASE_URL`: the **read-only** Neon URL (known after step 3, so
-     add it then).
-   Optional but recommended: Settings > Environments > `production` > required reviewers,
-   so every deploy waits for your click.
-3. **Copy the database (Claude or owner, on the owner's machine).** The corpus is ingested
-   locally; you copy it, with no re-ingest and no model credit:
-
-   ```bash
-   docker compose up -d --wait
-   export TARGET_DATABASE_URL='<Neon admin URL from the console>'   # never as an argument
-   scripts/copy_db_to_neon.sh --dry-run    # shows the plan only
-   scripts/copy_db_to_neon.sh
-   ```
-
-   It dumps, restores, creates the read-only role from `docker/roles/readonly_role.sql`,
-   checks pgvector, and compares row counts (it fails if they differ). The read-only
-   password is saved to `./rag_readonly.password` (mode 600): build the read-only URL from
-   it, put it in the secret stores, then delete the file.
-4. **Set the Fly secrets** (values never go in the repo):
-
-   ```bash
-   flyctl secrets set --app <name> \
-     DATABASE_URL='postgresql://rag_readonly:<password>@<neon-host>/rag?sslmode=require' \
-     OPENROUTER_API_KEY='<the separate production key>' \
-     STATS_TOKEN='<random string, optional>'
-   ```
-
-   Use Neon's direct (non-pooled) host for `DATABASE_URL`: the app keeps its own pool of 4.
-5. **Pin flyctl in the workflow (owner, once).** In `.github/workflows/deploy.yml`, fill
-   `FLYCTL_VERSION` and `FLYCTL_SHA256` in the "Install flyctl" step from the release page
-   (https://github.com/superfly/flyctl/releases, file `flyctl_<version>_checksums.txt`, the
-   line for `Linux_x86_64.tar.gz`). Until you do, the step fails on purpose. We download and
-   hash-check flyctl by hand because the repo only allows GitHub-owned actions plus
-   `astral-sh/setup-uv`.
-6. **Run the Deploy gate workflow** (Actions > Deploy gate > Run workflow, with the held-out
-   evidence). It runs checks, the release check, then installs flyctl, deploys, and curls
-   `https://<name>.fly.dev/health` until it gets 200. It only works after the held-out run.
-7. **Check per-visitor rate limiting** (below), then set up monitoring (C27) and set
-   `links.api` in the portfolio site.
+1. **Create the accounts (owner).** A Fly.io app and a Neon project (ADR 0021). Check that
+   Neon offers Postgres 18 (or a version `pg_restore` accepts) and pgvector 0.8 or later, and
+   that the GitHub runner can reach the Neon database (the release check, step 6, needs it).
+2. **Create the production database and load the index** (next section). The corpus is
+   already ingested locally, so you copy it. You do not re-ingest or spend model credit.
+3. **Create the read-only role** and build the API's connection string from it.
+4. **Put secrets in the host's secret store.**
+5. **Set the CORS origin** for the portfolio site.
+6. **Run the release check** through the deploy workflow. It must pass.
+7. Replace the placeholder step in `deploy.yml` with the host's deploy command
+   (`flyctl deploy --app <your-app-name> --ha=false`), deploy, then
+   set up monitoring (C27) before announcing the URL.
 
 Also built and tracked in the matrix: per-IP rate limits, a daily spend cap,
 CORS and `/stats` (C26/C27); the question-logging policy (C20,
@@ -172,6 +134,9 @@ the script and re-run it (it is idempotent).
 - **The machine stays up.** `fly.toml` sets `auto_stop_machines = "off"` and
   `min_machines_running = 1`, because the spend cap and rate limits live in memory and a
   restart forgets them. Don't scale past one machine without moving them to a shared store.
+  Fly's first deploy can create two machines for high availability unless told not to, so deploy
+  with `--ha=false`, then confirm with `fly scale count 1` and check that `fly status` lists
+  exactly one machine.
 - **API docs are off.** `/docs`, `/redoc` and `/openapi.json` return 404 unless `API_DOCS=true`.
   Turn it on only locally.
 - **Body size and concurrency.** Bodies over `MAX_BODY_BYTES` (8 KB) get 413. Fly holds

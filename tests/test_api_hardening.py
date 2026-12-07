@@ -147,6 +147,23 @@ def test_trusted_proxy_hops_separates_real_visitors(
     assert ask("203.0.113.1") == 429
 
 
+def test_ipv6_addresses_in_one_slash_64_share_the_ask_limit(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _strict_ops(monkeypatch, per_minute=1)
+    monkeypatch.setattr(settings, "trusted_proxy_hops", 1)
+    _use(FakePipeline())
+
+    def ask(address: str) -> int:
+        return client.post(
+            "/ask", json={"question": "a"}, headers={"X-Forwarded-For": address}
+        ).status_code
+
+    assert ask("2001:db8:1:2::1") == 200
+    assert ask("2001:db8:1:2::2") == 429  # same /64: same bucket
+    assert ask("2001:db8:1:3::1") == 200  # a different /64 is a different visitor
+
+
 def test_health_is_never_limited_and_figures_have_their_own_limiter(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
