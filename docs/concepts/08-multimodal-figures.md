@@ -37,18 +37,29 @@ ADR 0008. A description written at ingest can solve finding but not reading, bec
 
 **Your answer:**
 
+Finding and reading need different information. To find a figure I need words that match the question, so the description is stored in the chunk and gets embedded and keyword-indexed. To read it I need the exact value on the chart, and nobody knew at ingest time which value would be asked for, so the description cannot be complete (ADR 0008). With only a description, the generator can answer only what the description happened to say. With the image sent next to its source block, it can read a dial or a chart point. The dev run shows reading still fails sometimes: on `faa-dev-057` the answer gave about 20% for the stall speed rise at 60 degrees bank where the reference says about 40%, and on `faa-dev-061` it read the VNE line as 180-190 knots against about 160.
+
 2. How do you decide a figure is decorative, and what does a wrong call cost in each direction?
 
 **Your answer:**
+
+The same vision call that writes the description also returns `informational` (true or false), so no separate classifier is paid for. Informational means a diagram, chart, graph, labelled drawing or instrument that carries information; decorative means a stock photo, portrait or scenery. Free rules drop tiny or repeated images first. Calling an informational figure decorative is the costly mistake: it keeps only its caption, so it is hard to find and its content is not searchable. Calling a decorative figure informational costs a few description tokens and one noisy chunk. I have not measured the error rate. I would hand-label a random 50 figures and compare them with the model's flag.
 
 3. 28% of descriptions failed the first time. What was the cause, how did you find it, and what did you change?
 
 **Your answer:**
 
+The first ingest set the description cap at 700 output tokens, with the model's default hidden reasoning on. Reasoning tokens used the same budget, so 139 of 496 descriptions (28%) were cut off before the JSON closed (`reports/ingest/20261109T162956Z-ingest.md`). The client records `finish_reason`, so truncation shows as "length" and the error says that the cap was hit, instead of "no valid JSON". ADR 0015 re-ran four failed figures at a 3,000 cap: default reasoning took 8.7 s and $0.00094, low effort 6.5 s and $0.00060, reasoning off 4.5 s and $0.00046, all with complete JSON. I switched reasoning off and raised the cap to 3,000. After a retry only 3 figures stayed caption-only, so 493 of 496 (99.4%) are described, above the 0.99 gate.
+
 4. Why can you not use a multimodal embedder here? What would you do if a private one appeared?
 
 **Your answer:**
 
+A multimodal embedder would embed the image directly, but with the strict zero-retention rule the only options were Gemini Embedding 2, which keeps inputs briefly for abuse checks, and Titan Image v1, which is limited to 128 tokens (ADR 0009). Image embeddings are also weaker on technical diagrams and invisible to keyword search. So I describe, then embed the description. If a private multimodal embedder appeared, I would add its vectors under a new `model@dim` key with `embed_missing.py` and compare it on the figure questions. There are 13 in the dev set (`faa-dev-049` to `061`), so the comparison would be coarse.
+
 5. The generator and the judge both get the image. Why does the judge need it, and what would the faithfulness score look like if it did not?
 
 **Your answer:**
+
+The judge grades faithfulness: is every claim supported by the passages it is shown? If a value was read off a chart, only the image supports it, and a judge shown just the description would call that claim unsupported even though the system was right (ADR 0017). Faithfulness on the figure questions would then read low for a reason unrelated to the system, and it could hide the real problem or push the faithfulness gate (0.90) to fail. I made the judge see the exact images the generator saw (`PipelineRun.figures`), and the hand-grader sees the same images, so the two can be compared. The figure judge smoke run confirmed the ZDR endpoint accepts them (3 questions, 3 or 4 images per call, none failed).
+

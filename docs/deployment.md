@@ -1,7 +1,8 @@
 # Deployment
 
 Nothing is deployed yet. This page lists what is already built, what is left, and the order
-to do it in. **Hosting is decided** ([ADR 0021](decisions/0021-deployment-hosting-logging-and-review-owners.md)):
+to do it in. The deploy workflow and the database copy script are now written; what remains
+is account steps only you can do. **Hosting is decided** ([ADR 0021](decisions/0021-deployment-hosting-logging-and-review-owners.md)):
 Fly.io runs the API container and Neon hosts Postgres + pgvector. The pieces below are still
 host-agnostic; the Fly-specific steps are written when the Fly app is created.
 
@@ -11,7 +12,8 @@ host-agnostic; the Fly-specific steps are written when the Fly app is created.
 |---|---|---|
 | API container image: multi-stage, pinned base, runs as a non-root user, `HEALTHCHECK` on `/health`, listens on `$PORT` (default 8000) | `Dockerfile`, `.dockerignore` | C31 |
 | Read-only database role (SELECT on `documents`, `chunks`, `embeddings`, `figures` only) | `docker/roles/readonly_role.sql`, `tests/test_readonly_role.py` | C31 |
-| Manual deploy gate: full checks, then `release_check.py`, then a disabled deploy placeholder | `.github/workflows/deploy.yml`, `tests/test_deploy_workflow.py` | C37 |
+| Manual deploy gate: full checks, then `release_check.py`, then a pinned flyctl, `flyctl deploy` and a `/health` smoke test | `.github/workflows/deploy.yml`, `tests/test_deploy_workflow.py` | C37 |
+| Database copy to Neon (dump, restore, read-only role, row-count check) | `scripts/copy_db_to_neon.sh` | C31 |
 | This runbook, including monitoring and incident response | `docs/deployment.md` | C27 |
 | Fly config: one always-on machine, request concurrency limit, health check, proxy and CORS settings | `fly.toml` | C40, C43 |
 | Pre-deploy hardening: body size limit, security headers, docs off, pool timeout, SHA-pinned Actions, Dependabot | `api.py`, `.github/` | C38–C42 (ADR 0023) |
@@ -172,8 +174,8 @@ and asks for the evidence: the held-out final report, the direct and indirect in
 reports, and the calibration name. It runs lint, types and tests, then
 `scripts/release_check.py`. A non-zero exit (a failed gate or missing evidence) fails the
 job, and the deploy step after it never runs. The verdict file is attached to the run as an
-artifact. The deploy step itself is a disabled placeholder (`if: false`) with a comment at the
-exact spot to add the host's deploy command. The check can only pass after the held-out final
+artifact. The deploy steps (pinned flyctl, `flyctl deploy --remote-only`, `/health` smoke test) run
+only after the release check, inside the `production` environment. The check can only pass after the held-out final
 run (build plan step 18).
 
 ## Monitoring and incident response (C27)

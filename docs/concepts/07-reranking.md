@@ -32,18 +32,29 @@ ADR 0009. qwen3-reranker-8b is the only zero-retention reranker in the catalogue
 
 **Your answer:**
 
+A bi-encoder compresses the question and each chunk into separate vectors, so a chunk's vector cannot depend on the question. A cross-encoder reads the question and the candidate together, so it can use word-by-word interaction: negation, which number answers which question, or whether a chunk about "Apple repurchases" gives the quarter asked for. It is slower, so it runs only on the 30 candidates hybrid search returns. Hybrid ranking finds likely chunks cheaply, and reranking picks the best 5. I have not run the on-and-off comparison yet. The eval runner has `--no-rerank`, so I can run dev both ways and compare MRR and recall@5, though recall@5 with the reranker is already 1.00 on dev.
+
 2. Why does a reranker failure produce "rerank skipped" and not an error, while a budget error is re-raised?
 
 **Your answer:**
+
+The reranker is an optimisation. If it fails, the answer is still possible from hybrid order, so `_rerank` falls back and records "rerank skipped: <error type>" in the trace. With one provider, an outage must cost quality, not availability (ADR 0009). A budget error is different: `BudgetExceededError` is a spending cap, and swallowing it would let the run continue past the limit, so it is deliberately not an `OpenRouterError` and `_rerank` re-raises it. The same rule holds for figure descriptions during ingest.
 
 3. Why fetch 30 candidates and keep 5? What goes wrong with 10 candidates, or with 100?
 
 **Your answer:**
 
+30 candidates give the reranker enough room to find an answer that fusion placed lower, while keeping its cost and latency small. With 10, an answer at fused rank 15 is never seen. With 100 I pay more for reranking, add latency, and give the reranker more near-duplicates to confuse it. The 5 passages kept are what the generator reads, and each one costs tokens and adds noise. I have not swept these numbers, so the claims about 10 and 100 are expectations. The sweep would run the dev set at a few candidate and `--top-k` values.
+
 4. The reranker only sees `content`. What does it miss because of that, and what would you test?
 
 **Your answer:**
 
+It misses the context header: the company, year and section path. When two companies' passages look alike, the reranker cannot tell them apart from the text alone, though the query usually names the company, which helps. It also misses the document title. In the dev run the reranker still put the gold page first for every answerable question (recall@5 1.00, n=107), so I have no evidence of harm. The test: send `embed_text` (header plus content) to the reranker and compare MRR and citation accuracy on dev against content only. Citation accuracy is the better signal, at 0.84 overall and 0.79 on FAA.
+
 5. There is one zero-retention reranker provider. How does that shape the design, and what would you change if it went away?
 
 **Your answer:**
+
+With one provider (Fireworks, ADR 0009), the design assumes the reranker can fail: the pipeline falls back to the hybrid order, and the refusal floor is skipped on that path, because RRF scores are not reranker scores (ADR 0025). If the provider went away, I would have three options. Keep the fallback as the product and accept the quality drop. Use an LLM as the reranker if a zero-retention one is cheap enough. Or host a reranker myself. Whichever I picked, I would redo the refusal floor, since scores are not comparable across rerankers (0.10 was chosen for qwen3-reranker-8b), and I would re-run the dev eval. I would also record the choice in a new ADR.
+

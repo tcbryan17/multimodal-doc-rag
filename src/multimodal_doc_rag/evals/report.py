@@ -219,6 +219,27 @@ def _injection_section(rows: Sequence[InjectionResult]) -> list[str]:
     return lines
 
 
+def _rerank_fallback_lines(report: EvalReport) -> list[str]:
+    """ADR 0026: say whether the reranker silently fell back to RRF order. Empty when
+    reranking was off (nothing to report)."""
+    if report.config.rerank_model is None:
+        return []
+    measured = [r for r in report.items if r.rerank_fell_back is not None]
+    fell = [r for r in measured if r.rerank_fell_back]
+    if not measured:
+        return ["Reranker fell back: not recorded in this report.", ""]
+    lines = [f"Reranker fell back: {len(fell)} of {len(measured)} questions.", ""]
+    if fell:
+        lines += [
+            "> **WARNING: the reranker failed for these questions** and retrieval used RRF "
+            "order. The refusal floor (ADR 0025) was skipped for them, so refusal and "
+            "retrieval numbers are not comparable with a clean run: "
+            + ", ".join(f"`{r.id}`" for r in fell),
+            "",
+        ]
+    return lines
+
+
 def render_markdown(report: EvalReport, gates_section: Sequence[str] = ()) -> str:
     """`gates_section` is `gates.report_section(...)`, passed in so this stays pure rendering."""
     c = report.config
@@ -291,6 +312,7 @@ def render_markdown(report: EvalReport, gates_section: Sequence[str] = ()) -> st
         f"Questions answered: {len(report.items) - errored} of {len(report.items)} attempted"
         f" ({errored} errors, {judge_failed} judge failures).",
         "",
+        *_rerank_fallback_lines(report),
         "## Metrics (mean, 95% bootstrap CI, n = questions where defined)",
         "",
         *_metrics_table(report),

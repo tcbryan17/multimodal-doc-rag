@@ -1,8 +1,11 @@
 """Runner and report rendering with stub pipelines (no database, no network)."""
 
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
@@ -20,6 +23,7 @@ from multimodal_doc_rag.evals.report import (
 )
 from multimodal_doc_rag.evals.results import EvalReport, RunConfig
 from multimodal_doc_rag.evals.runner import (
+    RERANK_FALLBACK_PREFIX,
     OptionsError,
     RunOptions,
     evaluate_injection,
@@ -30,7 +34,7 @@ from multimodal_doc_rag.evals.runner import (
 )
 from multimodal_doc_rag.fakes import IDK
 from multimodal_doc_rag.models.cost import BudgetExceededError, CostMeter
-from multimodal_doc_rag.pipeline import PipelineRun
+from multimodal_doc_rag.pipeline import PipelineRun, RagPipeline
 from multimodal_doc_rag.types import PageRef, Passage
 
 
@@ -418,6 +422,92 @@ def test_heldout_needs_an_explicit_acknowledgement() -> None:
     warnings = validate_options(RunOptions(split="heldout", i_know_this_is_heldout=True))
     assert any("HELD-OUT" in w for w in warnings)
     assert not any("HELD-OUT" in w for w in validate_options(RunOptions()))
+
+
+# --- reranker fallback record (ADR 0026) ----------------------------------------------------
+
+
+class RerankTracePipeline(StubPipeline):
+    """StubPipeline whose response trace says what the rerank step did."""
+
+    def __init__(self, detail: str) -> None:
+        super().__init__()
+        self.detail = detail
+
+    def run(self, request: AskRequest) -> PipelineRun:
+        base = super().run(request)
+        trace = [TraceStep(step="rerank", detail=self.detail, ms=1)]
+        return replace(
+            base, response=AskResponse(answer=base.response.answer, citations=[], trace=trace)
+        )
+
+
+def test_rerank_fell_back_false_when_the_reranker_worked() -> None:
+    r = evaluate_item(
+        gold("a-1"), RerankTracePipeline("kept 5 of 30"), None, CostMeter(cap_usd=1.0)
+    )
+    assert r.rerank_fell_back is False
+
+
+def test_rerank_fell_back_true_on_the_fallback_path() -> None:
+    pipe = RerankTracePipeline("rerank skipped: HTTPStatusError")
+    r = evaluate_item(gold("a-1"), pipe, None, CostMeter(cap_usd=1.0))
+    assert r.rerank_fell_back is True
+
+
+def test_rerank_fell_back_is_none_when_reranking_is_off() -> None:
+    pipe = RerankTracePipeline("rerank skipped: HTTPStatusError")
+    r = evaluate_item(gold("a-1"), pipe, None, CostMeter(cap_usd=1.0), rerank=False)
+    assert r.rerank_fell_back is None
+
+
+def test_fallback_prefix_matches_what_the_real_pipeline_writes() -> None:
+    class Boom:
+        def rerank(self, q: str, docs: Sequence[str], n: int) -> list[tuple[int, float]]:
+            raise RuntimeError("403 [PHONE]")
+
+    fake_self = SimpleNamespace(_reranker=Boom(), _top_k=5)
+    _, scores, detail = RagPipeline._rerank(cast(RagPipeline, fake_self), "q", [passage(1, "d", 1)])
+    assert scores is None
+    assert detail.startswith(RERANK_FALLBACK_PREFIX)
+
+
+def _report_with(fell_flags: list[bool | None], rerank_model: str | None) -> EvalReport:
+    items = [
+        evaluate_item(gold(f"a-{i}"), StubPipeline(), None, CostMeter(cap_usd=1.0))
+        for i in range(len(fell_flags))
+    ]
+    for it, flag in zip(items, fell_flags, strict=True):
+        it.rerank_fell_back = flag
+    return EvalReport(config=config(rerank_model=rerank_model), items=items)
+
+
+def test_report_counts_zero_fallbacks() -> None:
+    md = render_markdown(_report_with([False, False], "qwen/r"))
+    assert "Reranker fell back: 0 of 2 questions." in md
+    assert "WARNING: the reranker failed" not in md
+
+
+def test_report_lists_affected_questions_and_warns_about_the_floor() -> None:
+    md = render_markdown(_report_with([False, True, True], "qwen/r"))
+    assert "Reranker fell back: 2 of 3 questions." in md
+    assert "WARNING: the reranker failed" in md
+    assert "refusal floor (ADR 0025) was skipped" in md
+    assert "`a-1`" in md and "`a-2`" in md and "`a-0`" not in md.split("WARNING")[1]
+
+
+def test_report_shows_nothing_when_reranking_is_off() -> None:
+    md = render_markdown(_report_with([None, None], None))
+    assert "Reranker fell back" not in md
+
+
+def test_old_report_json_without_the_field_still_loads() -> None:
+    report = _report_with([True], "qwen/r")
+    data = json.loads(render_json(report))
+    del data["items"][0]["rerank_fell_back"]
+    loaded = EvalReport.model_validate(data)
+    assert loaded.items[0].rerank_fell_back is None
+    assert "Reranker fell back: not recorded" in render_markdown(loaded)
 
 
 class TracedPipeline(StubPipeline):

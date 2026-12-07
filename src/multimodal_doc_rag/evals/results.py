@@ -75,6 +75,10 @@ class ItemResult(BaseModel):
     # ADR 0026/0030: True when the reranker failed and the passages are in RRF order.
     rerank_fallback: bool = False
     error: str | None = None  # a non-budget failure; the item then has no metrics
+    # ADR 0026 follow-up. True = the reranker call failed and retrieval fell back to RRF order
+    # (so the ADR 0025 refusal floor was skipped); False = it worked; None = reranking was off,
+    # the question errored before reranking, or the report predates this field.
+    rerank_fell_back: bool | None = None
 
 
 class InjectionResult(BaseModel):

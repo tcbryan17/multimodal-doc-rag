@@ -38,18 +38,29 @@ ADR 0006. EDGAR HTML is parsed by hand with BeautifulSoup and lxml, because the 
 
 **Your answer:**
 
+A vector figure is a set of drawing commands on the page (lines, curves, text), not an embedded image, so there is nothing to extract. 57 of the 73 figures in the two spike chapters were like that (ADR 0006). `find_captions` locates each "Figure N-M." caption. `figure_region` then picks the column (full page for a caption wider than `FULL_WIDTH_CAPTION`, else the caption's own column) and sets a ceiling at the bottom of the lowest multi-line body paragraph above the caption, or at another figure's caption. It unions every drawing cluster or raster between the ceiling and the caption, then grows the box to take in small callout and axis labels, and renders that rectangle at 130 DPI.
+
 2. Why did you hand-roll the EDGAR parser instead of using `edgartools`, and what does a printed page label cost you that a file page index would not?
 
 **Your answer:**
+
+The structure of a 10-K is already in the markup, and `edgartools` would hide the part I need to explain, which is how pages and citations are built. It would also still need my own code for page numbers (ADR 0006). The printed label costs me two coordinate systems. The page index is what I use for scoring (labels like "4-9" and "4-12" do not sort, and some pages have none), while the label is what the reader sees. Labels also need per-filer footer rules: Apple writes "Apple Inc. | 2026 Form 10-K | 23" and J&J uses a one-row table, which is why `_footer_label` requires "10-K" or "Annual Report" in the text. A page with no label, such as a cover, is cited by `idx + 1`.
 
 3. The spike tested 2 of 17 chapters. What could go wrong on the other 15, and how would you find out cheaply?
 
 **Your answer:**
 
+The risks are layouts the two chapters did not show: multi-panel figures, figures with captions above, sidebars, tables the heading rules read as text, and heading styles the rules do not know (the "Sample Problem" rule was added after about 21 headings were missed). The full ingest found 496 figures (`reports/ingest/20261109T162956Z-ingest.md`), but "found" is not "cropped correctly", and I have not measured heading or page-label accuracy over all chapters. Cheap checks: hand-label the headings of three more chapters and score `heading_level` against them; check that figure numbers are sequential and unique within each chapter; and look at a random sample of about 30 crops next to their pages. About 3 of 73 spike crops were wrong, so a sample of 30 should show a similar rate if it holds.
+
 4. PyMuPDF is AGPL. What does that mean for this project today, and for a closed-source deployment?
 
 **Your answer:**
 
+PyMuPDF is AGPL-3.0. That is fine for this public, open-source repo, and ADR 0006 says so. It is a problem for a closed-source deployment, because the AGPL asks anyone who offers the software over a network to give its users the source. The options would be a commercial licence from the vendor, or a different parser such as pypdfium2 or pdfminer, with the layout rules ported. The `Parser` protocol keeps that swap limited to one module. This is my reading, not legal advice, and I would check with a lawyer before a commercial deployment.
+
 5. How do `assign_owners` and the ceiling rule keep two adjacent figures apart? Give the Fig 8-37 and 8-38 example.
 
 **Your answer:**
+
+`assign_owners` gives each drawing or image to exactly one caption before any crop is made. Rule 1: an item belongs to the nearest caption below it that shares horizontal space. Fig 8-38 sits in a right column and Fig 8-37 is a full-width picture whose left-column caption is lower on the page, so without this rule 8-38 reached up and swallowed 8-37. Rule 2: an item at least 80% inside a bigger item (`CONTAINED_FRACTION`) goes with the bigger item, so 8-37's labels and arrows stay with its photo. Then `figure_region` uses the ceiling, the bottom of another figure's caption above, so a crop cannot climb past it. About 3 of 73 crops were still wrong in the spike (8-38 merged with 8-37 was one), so this is better, not perfect.
+

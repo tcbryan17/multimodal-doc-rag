@@ -29,18 +29,29 @@ ADR 0010. RRF works on ranks, not scores. Cosine distances live in [0, 2], and `
 
 **Your answer:**
 
+Cosine distances live in [0, 2], and `ts_rank_cd` is unbounded and depends on document length. Adding or normalising them would let one list dominate arbitrarily, while a rank means the same in any list. With rankings `[[7, 3], [3, 9]]` and k = 60: chunk 3 is rank 2 in the first list and rank 1 in the second, so 1/62 + 1/61 = 0.03252. Chunk 7 is rank 1 in one list only, 1/61 = 0.01639. Chunk 9 is rank 2 in one list only, 1/62 = 0.01613. So the order is 3, 7, 9: appearing in both lists beats a top place in one.
+
 2. What does `k = 60` do? What changes if you set it to 1 or 1,000?
 
 **Your answer:**
+
+`k` controls how steeply the score falls with rank. With k = 1, rank 1 scores 1/2 and rank 2 scores 1/3, so top places dominate and one list's first hit can outweigh a chunk that is middling in both. With k = 1,000 every rank scores about 0.001, so the difference between positions almost vanishes and the result is mostly "how many lists contain it". k = 60 is the common default and needs no tuning. I have not tried other values. To test, I would sweep k on the dev split only, with the reranker off so its correction does not hide the effect.
 
 3. A chunk is rank 1 in the vector list and absent from the keyword list. Another is rank 5 in both. Which wins, and is that what you want?
 
 **Your answer:**
 
+Rank 1 in one list only scores 1/61 = 0.01639. Rank 5 in both scores 2/65 = 0.03077, so the second chunk wins. That is what I want for a default: two independent methods agreeing is stronger evidence than one method's top place. It can be wrong when an exact-term hit is the true answer and the other list simply cannot see it. Here that risk is limited because both chunks are among the 30 candidates passed to the reranker, which reads question and passage together and decides the final order.
+
 4. How would you show that hybrid beats vector alone on this corpus, with the eval you have?
 
 **Your answer:**
 
+I would run the dev eval three ways: vector list only, keyword list only and fused, and compare recall@30 and MRR with bootstrap intervals. Dev recall@5 is already 1.00 on 107 answerable questions after reranking (`evals/reports/20261201T175052Z-refusal-tuning.md`), so recall@5 after the reranker cannot show a difference. I would measure before the reranker (recall@30) or with `--no-rerank`. I have not run this, so I do not claim hybrid beats vector alone. The ADRs say only that exact terms need the keyword side.
+
 5. Why does the pipeline fuse 30 candidates when only 5 reach the generator?
 
 **Your answer:**
+
+The two stages do different jobs. Fusion is cheap and recall-oriented: I want the answer somewhere in the 30. The reranker is costlier per candidate and precision-oriented, and the generator pays for every passage and image I give it, so 5 is the budget I chose (`top_k`). Ten candidates risk missing an answer that sat at fused rank 15, and 100 candidates mean more reranker cost and latency for little gain. I have not swept the candidate count, so those effects are my expectations, not measurements. Dev p95 latency is 3.4 s and mean answering cost $0.0023 per question (`evals/reports/20261201T175052Z-refusal-tuning.md`), so there is headroom against the gates of 8 s and $0.005.
+

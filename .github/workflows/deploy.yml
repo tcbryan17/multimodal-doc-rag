@@ -4,7 +4,7 @@
 #   1. runs the same checks as ci.yml (lint, types, tests);
 #   2. runs scripts/release_check.py on the evidence you name below (ADR 0016). That script
 #      exits non-zero unless EVERY pre-registered gate passes, which fails this job;
-#   3. only then reaches the deploy step, which is a placeholder until a host is chosen.
+#   3. only then installs a pinned flyctl, deploys to Fly.io and smoke-tests /health.
 #
 # Start it from GitHub: Actions tab > "Deploy gate" > "Run workflow", filling in the inputs.
 # Or: gh workflow run deploy.yml -f final=evals/reports/<stamp>-final.json ...
@@ -40,6 +40,9 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # The owner can add required reviewers on this environment (Settings > Environments),
+    # so every deploy waits for a human click.
+    environment: production
 
     # Service container: same pgvector Postgres as ci.yml, for the test suite.
     services:
@@ -108,13 +111,68 @@ jobs:
           path: evals/reports/*-release-check.md
           if-no-files-found: ignore
 
-      # 3. DEPLOY PLACEHOLDER. Skipped (`if: false`) until the owner picks a host.
-      #    When a host is chosen, replace this step and delete `if: false`. It is placed
-      #    AFTER the release check on purpose: a step only runs if all earlier steps
-      #    succeeded, so a failed gate means the deploy never starts. Typical contents:
-      #    build the image (docker build -t ... .), push it to the host's registry, then
-      #    tell the host to run the new version. Host credentials belong in repository or
-      #    environment secrets, never in this file. Do NOT add `if: always()` here.
-      - name: Deploy (PLACEHOLDER, skipped until a host is chosen)
-        if: false
-        run: echo "no host chosen yet; nothing to deploy"
+      # 3. Deploy to Fly.io (ADR 0021). Placed AFTER the release check on purpose: a step only
+      #    runs if all earlier steps succeeded, so a failed gate means the deploy never starts.
+      #    Do NOT add `if: always()` to these steps.
+      #
+      #    Why flyctl is installed by hand: this repo only allows GitHub-owned actions plus
+      #    astral-sh/setup-uv, so the superfly action is out. Instead we download one pinned
+      #    flyctl release and refuse to run it unless its sha256 matches the value below.
+      #    A tampered or swapped download then fails the job instead of running next to the
+      #    deploy token.
+      #
+      #    OWNER TODO (fail-closed until done): set FLYCTL_VERSION (like 0.3.123, no "v") and
+      #    FLYCTL_SHA256 for the linux x86_64 tarball, flyctl_<version>_Linux_x86_64.tar.gz.
+      #    The hash is in the release's checksums file at
+      #    https://github.com/superfly/flyctl/releases (flyctl_<version>_checksums.txt).
+      #    Check both against the release page, then commit them. Bump them together.
+      - name: Install flyctl (pinned, checksum-verified)
+        env:
+          FLYCTL_VERSION: ""
+          FLYCTL_SHA256: ""
+        run: |
+          if [ -z "$FLYCTL_VERSION" ] || [ -z "$FLYCTL_SHA256" ]; then
+            echo "::error::FLYCTL_VERSION and FLYCTL_SHA256 are empty. Fill them in deploy.yml (see the comment above this step)."
+            exit 1
+          fi
+          tarball="flyctl_${FLYCTL_VERSION}_Linux_x86_64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$tarball" \
+            "https://github.com/superfly/flyctl/releases/download/v${FLYCTL_VERSION}/${tarball}"
+          echo "${FLYCTL_SHA256}  $RUNNER_TEMP/$tarball" | sha256sum --check --strict -
+          mkdir -p "$RUNNER_TEMP/flyctl"
+          tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP/flyctl" flyctl
+          echo "$RUNNER_TEMP/flyctl" >> "$GITHUB_PATH"
+
+      # The token comes from the environment, never the command line, so it can't show up in
+      # process listings or echoed commands. The app name is a repository variable.
+      - name: Deploy to Fly.io
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          FLY_APP_NAME: ${{ vars.FLY_APP_NAME }}
+        run: |
+          if [ -z "$FLY_APP_NAME" ]; then
+            echo "::error::Repository variable FLY_APP_NAME is not set (Settings > Secrets and variables > Actions > Variables)."
+            exit 1
+          fi
+          if [ -z "$FLY_API_TOKEN" ]; then
+            echo "::error::Secret FLY_API_TOKEN is not set."
+            exit 1
+          fi
+          flyctl deploy --app "$FLY_APP_NAME" --remote-only
+
+      # Smoke test: the new machine can take a while to pass its health check, so retry.
+      - name: Smoke test /health
+        env:
+          FLY_APP_NAME: ${{ vars.FLY_APP_NAME }}
+        run: |
+          url="https://${FLY_APP_NAME}.fly.dev/health"
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$url" || true)
+            echo "attempt $attempt: HTTP $code"
+            if [ "$code" = "200" ]; then
+              exit 0
+            fi
+            sleep 6
+          done
+          echo "::error::$url did not return 200"
+          exit 1
