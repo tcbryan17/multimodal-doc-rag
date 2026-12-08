@@ -4,6 +4,7 @@ All retrieval SQL is here, in plain sight. Functions take a psycopg connection a
 chunk ids (or `Passage`s), so they are testable against a real Postgres with no model calls.
 """
 
+import time
 from collections.abc import Sequence
 from typing import Any
 
@@ -214,11 +215,15 @@ def hybrid_search(
     candidates: int = 30,
     corpus: str | None = None,
     doc_key: str | None = None,
+    timings_ms: dict[str, int] | None = None,
 ) -> list[Passage]:
     """Vector + keyword search, fused with RRF; `Passage.score` is the RRF score."""
+    started = time.perf_counter()
+    query_vec = embedder.embed_query(query)
+    search_started = time.perf_counter()
     vec_ids = vector_search(
         conn,
-        embedder.embed_query(query),
+        query_vec,
         model_key=embedder.model_key,
         dim=embedder.dim,
         limit=candidates,
@@ -227,7 +232,11 @@ def hybrid_search(
     )
     kw_ids = keyword_search(conn, query, limit=candidates, corpus=corpus, doc_key=doc_key)
     fused = rrf([vec_ids, kw_ids])[:candidates]
-    return fetch_passages(conn, fused)
+    passages = fetch_passages(conn, fused)
+    if timings_ms is not None:
+        timings_ms["embed_query"] = int((search_started - started) * 1000)
+        timings_ms["search_index"] = int((time.perf_counter() - search_started) * 1000)
+    return passages
 
 
 def fetch_figure_pngs(conn: Conn, chunk_ids: Sequence[int]) -> dict[int, bytes]:

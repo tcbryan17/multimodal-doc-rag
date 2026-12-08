@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "postgres_major": 18,
+  "pgvector_version": "0.8.7",
+  "migrations": [
+    "0001_init",
+    "0002_ingest_failure_resolution"
+  ],
+  "embedding_model": "qwen/qwen3-embedding-8b",
+  "embedding_dim": 1024,
+  "dump": {
+    "sha256": "4dbacbb0c348593d6a51dfd4fe9a961f3a00b5de92108c83730a8500b0ee99ed",
+    "size_bytes": 99685711
+  },
+  "manifest": {
+    "sha256": "630a142a3b8ca63b301d8aff96441111d4e14e93f311d19e41444fd93aca74a5",
+    "size_bytes": 7869
+  },
+  "inventory": {
+    "documents": 21,
+    "chunks": 2050,
+    "embeddings": 2050,
+    "figures": 496,
+    "figure_bytes": 81025363,
+    "figure_sha256": "c24e2c88bb328fbe1d48d7e32753f80d36a283266e656ee96b28c044ed6ea3af"
+  }
+}

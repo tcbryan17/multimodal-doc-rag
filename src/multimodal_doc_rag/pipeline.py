@@ -69,6 +69,7 @@ class PipelineRun:
     # gets the same images (ADR 0017): it can't grade "is this claim supported?" for a value
     # read off a chart unless it sees the chart too.
     figures: Mapping[int, bytes] = field(default_factory=dict)
+    retrieval_ms: dict[str, int] = field(default_factory=dict)
 
 
 class RagPipeline:
@@ -128,6 +129,7 @@ class RagPipeline:
             trace.append(TraceStep(step=step, detail=detail, ms=int((now - t0) * 1000)))
             t0 = now
 
+        retrieval_ms: dict[str, int] = {}
         candidates = hybrid_search(
             self._conn,
             request.question,
@@ -135,6 +137,7 @@ class RagPipeline:
             candidates=self._candidates,
             corpus=request.corpus,
             doc_key=request.doc,
+            timings_ms=retrieval_ms,
         )
         mark("retrieve", f"{len(candidates)} candidates")
 
@@ -158,6 +161,7 @@ class RagPipeline:
                 AskResponse(answer=IDK, citations=[], trace=trace),
                 passages=passages,
                 cited_chunk_ids=(),
+                retrieval_ms=retrieval_ms,
             )
         answer = self._generator.generate(request.question, passages, figures)
         by_id = {p.chunk_id: p for p in passages}
@@ -176,6 +180,7 @@ class RagPipeline:
                 passages=passages,
                 cited_chunk_ids=(),
                 figures=figures,
+                retrieval_ms=retrieval_ms,
             )
         citations = [_citation(by_id[cid]) for cid in cited]
         mark("generate", f"{len(citations)} citations")
@@ -189,4 +194,5 @@ class RagPipeline:
             cited_chunk_ids=cited,
             generated_text=answer.text,
             figures=figures,
+            retrieval_ms=retrieval_ms,
         )

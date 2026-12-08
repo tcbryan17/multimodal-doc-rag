@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from multimodal_doc_rag.contracts import Citation
 from multimodal_doc_rag.evals.gold import GoldPage
 from multimodal_doc_rag.evals.judge import JudgeVerdict
+from multimodal_doc_rag.models.openrouter import ModelRetry
 from multimodal_doc_rag.types import Passage
 
 
@@ -69,9 +70,10 @@ class ItemResult(BaseModel):
     cost_usd: float = 0.0  # answering only: embed + rerank + generate
     judge_cost_usd: float = 0.0
     latency_ms: float = 0.0  # pipeline time, judge excluded
-    # ADR 0030: per-stage time from the pipeline trace (retrieve, rerank, figures, generate),
-    # so a slow run can be traced to a stage. Empty for errors and reports from before this.
+    # Pipeline stages and retrieval substeps. Empty for errors and reports from before ADR 0030.
     stage_ms: dict[str, int] = Field(default_factory=dict)
+    # None in older reports. An empty list means the answering calls did not retry.
+    model_retries: list[ModelRetry] | None = None
     # ADR 0026/0030: True when the reranker failed and the passages are in RRF order.
     rerank_fallback: bool = False
     error: str | None = None  # a non-budget failure; the item then has no metrics

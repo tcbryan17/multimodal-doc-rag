@@ -1,0 +1,6 @@
+# Rootless Cloud Docker can't read the checkout's init scripts from inside the container.
+# The normal app migrations create pgvector in the dedicated eval database.
+services:
+  db:
+    volumes: !override
+      - pgdata:/var/lib/postgresql

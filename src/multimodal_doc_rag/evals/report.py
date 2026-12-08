@@ -101,22 +101,37 @@ def _cost_latency(report: EvalReport) -> list[str]:
     return lines
 
 
-STAGES = ("retrieve", "rerank", "figures", "generate")
+STAGES = (
+    ("retrieve", "retrieve"),
+    ("embed_query", "↳ query embedding"),
+    ("search_index", "↳ Postgres search and passage fetch"),
+    ("rerank", "rerank"),
+    ("figures", "figures"),
+    ("generate", "generate"),
+)
 
 
 def _stage_latency(report: EvalReport) -> list[str]:
     """Where the time went (ADR 0030): p50 / p95 per pipeline stage over the whole run, and
     how many questions fell back to RRF order because the reranker failed."""
     ok = [r for r in report.items if r.error is None and r.stage_ms]
-    if not ok:
-        return []
-    lines = ["| stage | p50 | p95 |", "|---|---|---|"]
-    for stage in STAGES:
-        d = distribution([float(r.stage_ms.get(stage, 0)) for r in ok])
-        lines.append(f"| {stage} | {d.p50 or 0:,.0f} ms | {d.p95 or 0:,.0f} ms |")
-    fallbacks = [r.id for r in ok if r.rerank_fallback]
-    listed = f" ({', '.join(fallbacks)})" if fallbacks else ""
-    lines += ["", f"Reranker fallbacks (RRF order used): {len(fallbacks)}{listed}"]
+    lines: list[str] = []
+    if ok:
+        lines = ["| stage | p50 | p95 |", "|---|---|---|"]
+        for stage, label in STAGES:
+            d = distribution([float(r.stage_ms[stage]) for r in ok if stage in r.stage_ms])
+            if d.p50 is not None and d.p95 is not None:
+                lines.append(f"| {label} | {d.p50:,.0f} ms | {d.p95:,.0f} ms |")
+        fallbacks = [r.id for r in ok if r.rerank_fallback]
+        listed = f" ({', '.join(fallbacks)})" if fallbacks else ""
+        lines += ["", f"Reranker fallbacks (RRF order used): {len(fallbacks)}{listed}"]
+    measured_retries = [r.model_retries for r in report.items if r.model_retries is not None]
+    if measured_retries:
+        retries = [retry for item_retries in measured_retries for retry in item_retries]
+        backoff_ms = sum(retry.backoff_ms for retry in retries)
+        if lines:
+            lines.append("")
+        lines.append(f"Model retries: {len(retries)} ({backoff_ms:,} ms total scheduled backoff)")
     return lines
 
 

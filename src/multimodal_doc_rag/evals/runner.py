@@ -33,6 +33,7 @@ from multimodal_doc_rag.evals.results import (
     RunConfig,
 )
 from multimodal_doc_rag.models.cost import BudgetExceededError, CostMeter
+from multimodal_doc_rag.models.openrouter import ModelRetry, capture_model_retries
 from multimodal_doc_rag.pipeline import PipelineRun
 
 
@@ -133,11 +134,14 @@ def evaluate_item(
         gold_pages=item.gold_pages,
     )
     spent_before = meter.spent_usd
+    model_retries: list[ModelRetry] = []
+    result.model_retries = model_retries
     started = time.perf_counter()
     try:
-        run = pipeline.run(
-            AskRequest(question=item.question, corpus=item.corpus if corpus_filter else None)
-        )
+        with capture_model_retries(model_retries):
+            run = pipeline.run(
+                AskRequest(question=item.question, corpus=item.corpus if corpus_filter else None)
+            )
     except BudgetExceededError:
         raise
     except Exception as exc:  # noqa: BLE001 - recorded, and the run goes on
@@ -153,7 +157,7 @@ def evaluate_item(
     result.cited_chunk_ids = list(run.cited_chunk_ids)
     result.rerank_fell_back = reranker_fell_back(run) if rerank else None
     result.retrieved = _retrieved(run)
-    result.stage_ms = {t.step: t.ms for t in run.response.trace}
+    result.stage_ms = {**{t.step: t.ms for t in run.response.trace}, **run.retrieval_ms}
     result.rerank_fallback = any(
         t.step == "rerank" and t.detail.startswith("rerank skipped") for t in run.response.trace
     )

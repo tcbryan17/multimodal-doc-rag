@@ -2,7 +2,9 @@
 
 import base64
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, Self
 
@@ -22,6 +24,26 @@ BACKOFF_BASE_S = 0.5
 # data on its own. Do not bypass _post(). A test checks every public method.
 # docs/decisions/0009-models-and-privacy.md
 PRIVACY_PROVIDER: dict[str, Any] = {"zdr": True, "data_collection": "deny"}
+
+
+@dataclass(frozen=True)
+class ModelRetry:
+    endpoint: str
+    status: int
+    backoff_ms: int
+
+
+_model_retries: ContextVar[list[ModelRetry] | None] = ContextVar("model_retries", default=None)
+
+
+@contextmanager
+def capture_model_retries(retries: list[ModelRetry]) -> Iterator[None]:
+    """Collect retry metadata for one synchronous pipeline run."""
+    token = _model_retries.set(retries)
+    try:
+        yield
+    finally:
+        _model_retries.reset(token)
 
 
 class OpenRouterError(Exception):
@@ -120,7 +142,11 @@ class OpenRouterClient:
                 ) from exc
             retryable = resp.status_code == 429 or resp.status_code >= 500
             if retryable and attempt < MAX_RETRIES:
-                self._sleep(BACKOFF_BASE_S * 2**attempt)
+                delay_s = BACKOFF_BASE_S * 2**attempt
+                retries = _model_retries.get()
+                if retries is not None:
+                    retries.append(ModelRetry(path, resp.status_code, int(delay_s * 1000)))
+                self._sleep(delay_s)
                 continue
             if resp.status_code >= 400:
                 raise OpenRouterError(

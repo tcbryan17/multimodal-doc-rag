@@ -108,6 +108,10 @@ def test_run_end_to_end(db_conn: psycopg.Connection[Any], tmp_path: Path) -> Non
     report = run_eval(cfg, items, inj, pipeline, FakeJudge(), CostMeter(cap_usd=1.0))
 
     by_id = {r.id: r for r in report.items}
+    for item in report.items:
+        stages = item.stage_ms
+        assert 0 <= stages["embed_query"] + stages["search_index"] <= stages["retrieve"]
+        assert item.model_retries == []
     assert by_id["faa-dev-001"].metrics["recall"] == 1.0
     verdict = by_id["faa-dev-001"].verdict
     assert verdict is not None and verdict.correctness == 1
@@ -118,6 +122,9 @@ def test_run_end_to_end(db_conn: psycopg.Connection[Any], tmp_path: Path) -> Non
     assert cfg.index["documents"] == 1 and int(cfg.index["chunks"]) >= 1
 
     md = render_markdown(report)
+    assert "| ↳ query embedding |" in md
+    assert "| ↳ Postgres search and passage fetch |" in md
+    assert "Model retries: 0 (0 ms total scheduled backoff)" in md
     assert "Retrieval misses (no gold page in the top-k): 1" in md and "faa-dev-002" in md
     assert EvalReport.model_validate_json(render_json(report)) == report
 
