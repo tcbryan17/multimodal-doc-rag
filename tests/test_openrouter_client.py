@@ -12,8 +12,10 @@ from pydantic import SecretStr
 
 from multimodal_doc_rag.config import settings
 from multimodal_doc_rag.models.openrouter import (
+    ModelRetry,
     OpenRouterClient,
     OpenRouterError,
+    capture_model_retries,
     image_part,
 )
 from multimodal_doc_rag.models.vectors import truncate_and_normalize
@@ -169,9 +171,16 @@ def test_retry_on_429_then_success() -> None:
         return ok_handler(request)
 
     client, rec = make(handler)
-    assert client.chat("m", [], max_tokens=1).text == "hi"
+    retries: list[ModelRetry] = []
+    with capture_model_retries(retries):
+        assert client.chat("m", [], max_tokens=1).text == "hi"
     assert calls["n"] == 2
     assert len(rec.sleeps) == 1
+    assert retries == [ModelRetry("/chat/completions", 429, 500)]
+
+    calls["n"] = 0
+    assert client.chat("m", [], max_tokens=1).text == "hi"
+    assert len(retries) == 1
 
 
 def test_persistent_500_raises_after_three_attempts() -> None:
