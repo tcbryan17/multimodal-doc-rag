@@ -15,6 +15,8 @@ paid model calls, produce scores, and run when something changes. The code is in
 
 ## Workflow
 
+For the FAA-only latency run in Codex Cloud, use the [pinned snapshot loader](../docs/cloud-faa-eval.md).
+
 Prerequisites: an `OPENROUTER_API_KEY` in `.env` (project-only key, $5 credit limit), the
 corpus fetched and ingested. The judge defaults to `openai/gpt-6-luna` (see below).
 
